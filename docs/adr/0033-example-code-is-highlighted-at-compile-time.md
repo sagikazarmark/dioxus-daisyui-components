@@ -34,9 +34,9 @@ a surface change another.
   target regardless of features. `cc` reaches for `clang` on a wasm target when no `CC_*`
   variable names another compiler. `devenv.nix` names Nix's unwrapped clang through
   `CC_wasm32_unknown_unknown`, because the wrapped one adds host flags that a wasm target
-  rejects; the Dagger `dioxus` container installs Debian's `clang` through a `distro` overlay,
-  which targets wasm out of the box. `scripts/check-browser.sh` builds on the host, so it needs
-  the devenv. Desktop Preview builds compile the same highlighting with the native C compiler.
+  rejects. CI runs every step in the devenv shell, and `scripts/check-browser.sh` builds on the
+  host, so both get it from there. Desktop Preview builds compile the same highlighting with the
+  native C compiler.
   A Component consumer is unaffected: the feature lives behind `preview`.
 - `dioxus-code` is a direct, `preview`-gated dependency, because the facade re-exports the
   highlighted-source types but not the `Code` component or its palettes. Cargo unifies it with
