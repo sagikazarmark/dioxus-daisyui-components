@@ -6,12 +6,12 @@
     {
       "name": "schemaform_daisyui",
       "git": "https://github.com/sagikazarmark/dioxus-daisyui-components.git",
-      "rev": "86a28ea6bdc07683ea16f145f131fb7784457a27"
+      "rev": "e0845a754fd26f481cbc3264d4cf36b51977f67f"
     },
     {
       "name": "select",
       "git": "https://github.com/sagikazarmark/dioxus-daisyui-components.git",
-      "rev": "86a28ea6bdc07683ea16f145f131fb7784457a27"
+      "rev": "e0845a754fd26f481cbc3264d4cf36b51977f67f"
     }
   ],
   "cargoDependencies": [
