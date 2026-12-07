@@ -50,6 +50,11 @@
       "name": "serde_json",
       "version": "=1.0.154",
       "default_features": true
+    },
+    {
+      "name": "ahash",
+      "version": "=0.8.12",
+      "default_features": false
     }
   ]
 }
