@@ -1117,7 +1117,7 @@ dependencies = [
 [[package]]
 name = "dioxus-attributes"
 version = "0.1.0"
-source = "git+https://github.com/DioxusLabs/components?rev=bf007c15d0cf4d04d3181cc46cf12325aa773955#bf007c15d0cf4d04d3181cc46cf12325aa773955"
+source = "git+https://github.com/DioxusLabs/components?rev=8db95e8d6e024f3181547100ba74724db0793780#8db95e8d6e024f3181547100ba74724db0793780"
 dependencies = [
  "dioxus-rsx",
  "proc-macro2",
@@ -1537,7 +1537,7 @@ dependencies = [
 [[package]]
 name = "dioxus-primitives"
 version = "0.0.1"
-source = "git+https://github.com/DioxusLabs/components?rev=bf007c15d0cf4d04d3181cc46cf12325aa773955#bf007c15d0cf4d04d3181cc46cf12325aa773955"
+source = "git+https://github.com/DioxusLabs/components?rev=8db95e8d6e024f3181547100ba74724db0793780#8db95e8d6e024f3181547100ba74724db0793780"
 dependencies = [
  "dioxus",
  "dioxus-attributes",
@@ -1552,9 +1552,9 @@ dependencies = [
 
 [[package]]
 name = "dioxus-registry-preview"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fc3889e85414f2607bbfa686a0f9e078f2f9967cd3d79db04432eaf4025b742b"
+checksum = "23a18c54ae4fe0549c02320bf6781d95a3614475fba65eac2f64df99f5c3452e"
 dependencies = [
  "dioxus",
  "dioxus-code",
@@ -1564,9 +1564,9 @@ dependencies = [
 
 [[package]]
 name = "dioxus-registry-preview-core"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ab8858ae58b76de00218e67801b3b394aa666ca28e2b1b72e43008de545472c8"
+checksum = "b15e51f63960c199e36192db648828197de56bce8d309b65cf2b9aaa6c66e9ed"
 dependencies = [
  "proc-macro2",
  "pulldown-cmark",
@@ -1578,9 +1578,9 @@ dependencies = [
 
 [[package]]
 name = "dioxus-registry-preview-macros"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a11e039b1d05e5e0dd9f02f74694cf9684a09ae1c30a97ed1307d452e778e8f5"
+checksum = "8c209ab9669777ef10cff30166f351c798778a9a778e654c59697c5fa0a4d364"
 dependencies = [
  "arborium",
  "arborium-theme",
@@ -5779,7 +5779,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",

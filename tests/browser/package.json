@@ -6,6 +6,6 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",
     "@playwright/test": "1.62.1",
-    "@sagikazarmark/dioxus-registry-preview-playwright": "github:sagikazarmark/dioxus-registry-preview#f11ad519a9c80f606de5c0c5ba414af8a293c61e"
+    "@sagikazarmark/dioxus-registry-preview-playwright": "github:sagikazarmark/dioxus-registry-preview#ccde3b41ab2dcdce99b32f5b2a5b3c343347b6df"
   }
 }

@@ -19,34 +19,45 @@ fn main() {
     dioxus::launch(Preview);
 }
 
-/// Every address the preview has: a documentation page, under a theme.
-///
-/// The page is a path and the theme is a query parameter of every route, which
-/// splits them the way they are reached: a page is navigated to and linked
-/// between, and a theme restyles whatever page is already open. Both stay in
-/// the URL so that a browser test reaches an address by asking for it rather
-/// than by clicking its way there, and a screenshot is named after the address
-/// it was taken at.
-///
-/// A theme that is absent or unrecognised resolves to its default, so a bad
-/// theme renders the page under `light` rather than an error page. A path that
-/// names no page at all is the one thing that cannot fall back, and lands on
-/// [`Route::NotFound`].
-#[derive(Routable, Clone, Debug, PartialEq)]
-enum Route {
-    #[route("/?:theme")]
-    Home { theme: Theme },
-    #[route("/docs/installation?:theme")]
-    Installation { theme: Theme },
-    #[route("/components?:theme")]
-    Components { theme: Theme },
-    #[route("/components/:component?:theme")]
-    Component {
-        component: ComponentPage,
-        theme: Theme,
-    },
-    #[route("/:..segments")]
-    NotFound { segments: Vec<String> },
+use route::Route;
+
+// The `Routable` derive emits its parsing code beside the enum, so a module is
+// the narrowest scope an `allow` can cover it in. Since Rust 1.100 the derive's
+// error wrapping for `NotFound`'s segments reads as unreachable code: a `String`
+// segment cannot fail to parse, so the error it would wrap is `Infallible`.
+#[allow(unreachable_code)]
+mod route {
+    use super::*;
+
+    /// Every address the preview has: a documentation page, under a theme.
+    ///
+    /// The page is a path and the theme is a query parameter of every route, which
+    /// splits them the way they are reached: a page is navigated to and linked
+    /// between, and a theme restyles whatever page is already open. Both stay in
+    /// the URL so that a browser test reaches an address by asking for it rather
+    /// than by clicking its way there, and a screenshot is named after the address
+    /// it was taken at.
+    ///
+    /// A theme that is absent or unrecognised resolves to its default, so a bad
+    /// theme renders the page under `light` rather than an error page. A path that
+    /// names no page at all is the one thing that cannot fall back, and lands on
+    /// [`Route::NotFound`].
+    #[derive(Routable, Clone, Debug, PartialEq)]
+    pub(crate) enum Route {
+        #[route("/?:theme")]
+        Home { theme: Theme },
+        #[route("/docs/installation?:theme")]
+        Installation { theme: Theme },
+        #[route("/components?:theme")]
+        Components { theme: Theme },
+        #[route("/components/:component?:theme")]
+        Component {
+            component: ComponentPage,
+            theme: Theme,
+        },
+        #[route("/:..segments")]
+        NotFound { segments: Vec<String> },
+    }
 }
 
 impl Route {
