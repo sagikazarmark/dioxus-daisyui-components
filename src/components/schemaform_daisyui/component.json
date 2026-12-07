@@ -32,7 +32,7 @@
     {
       "name": "dioxus-primitives",
       "git": "https://github.com/DioxusLabs/components",
-      "rev": "bf007c15d0cf4d04d3181cc46cf12325aa773955",
+      "rev": "8db95e8d6e024f3181547100ba74724db0793780",
       "default_features": false,
       "features": ["router"]
     },

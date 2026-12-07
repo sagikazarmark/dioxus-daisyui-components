@@ -27,8 +27,8 @@ dioxus = { version = "0.7", default-features = false, features = ["lib"] }
 # `Code` component or its palettes, so the renderer is a dependency of its own.
 dioxus-code = { version = "0.1.2", default-features = false, optional = true }
 dioxus-field = "0.8.0"
-dioxus-primitives = { version = "0.0.1", git = "https://github.com/DioxusLabs/components", rev = "bf007c15d0cf4d04d3181cc46cf12325aa773955", default-features = false, features = ["router"] }
-dioxus-registry-preview = { version = "0.2.0", optional = true, features = ["syntax-highlighting"] }
+dioxus-primitives = { version = "0.0.1", git = "https://github.com/DioxusLabs/components", rev = "8db95e8d6e024f3181547100ba74724db0793780", default-features = false, features = ["router"] }
+dioxus-registry-preview = { version = "0.3.0", optional = true, features = ["syntax-highlighting"] }
 # `schemaform_daisyui` renders `schemaform` forms. The Component's manifest
 # declares the same requirement for installs.
 schemaform = "0.7.0"
@@ -45,7 +45,7 @@ time = { version = "0.3.44", features = ["local-offset", "macros", "wasm-bindgen
 
 [dev-dependencies]
 dioxus-html = { version = "0.7", features = ["serialize"] }
-dioxus-registry-preview = "0.2.0"
+dioxus-registry-preview = "0.3.0"
 regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "=1.0.154"

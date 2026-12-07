@@ -255,7 +255,7 @@ It names the root Registry manifest, stable Component group IDs, and default Com
 Registry's required README sections and state-bridging vocabulary, and checks the Registry-owned
 primitive dependency declaration. Generic layout, manifest, source, README, Example, group, and
 page validation comes from
-[`dioxus-registry-preview`](https://crates.io/crates/dioxus-registry-preview) 0.2.0.
+[`dioxus-registry-preview`](https://crates.io/crates/dioxus-registry-preview) 0.3.0.
 
 `just check-browser` (`scripts/check-browser.sh`) builds the preview and runs `tests/browser` against it with Playwright:
 computed styles for every value of every axis, a caller's classes surviving the merge, and
