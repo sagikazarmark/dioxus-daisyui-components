@@ -106,9 +106,8 @@ worth drawing:
   `dioxus-field` at the version every field-aware manifest here declares, the
   primitive at the revision they all pin, and the `schemaform` and
   `schemaform-dioxus` release that ships the headless edit hooks and the
-  structure seams; the registry's own `Cargo.toml` requires the same. Two
-  exact pins are temporary workarounds for installs. `serde_json` stays at
-  `=1.0.154`, which jsonschema still compiles against. `ahash` stays at
+  structure seams; the registry's own `Cargo.toml` requires the same. One
+  exact pin is a temporary workaround for installs. `ahash` stays at
   `=0.8.12`, which is not used directly. From 0.8.13, ahash requires
   `getrandom` twice: `>=0.3.1, <0.5` everywhere and `^0.4` on wasm. An
   incremental lock can resolve those to two releases with the same crate
