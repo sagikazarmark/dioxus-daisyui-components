@@ -38,12 +38,17 @@
     },
     {
       "name": "schemaform",
-      "version": "0.6.1",
+      "version": "0.7.0",
       "default_features": true
     },
     {
       "name": "schemaform-dioxus",
-      "version": "0.6.1",
+      "version": "0.7.0",
+      "default_features": true
+    },
+    {
+      "name": "serde_json",
+      "version": "=1.0.154",
       "default_features": true
     }
   ]
