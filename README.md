@@ -144,10 +144,16 @@ use. GitHub renders that documentation when browsing the component's directory.
 
 ## Development
 
-Install daisyUI, then serve the preview:
+The devenv shell supplies the toolchain: Rust with the `wasm32-unknown-unknown` target, npm,
+`just`, a wasm-capable clang, `dx` and `wasm-bindgen` at the versions `Cargo.lock` pins, and
+Wrangler. The browser checks run in a Playwright container, so they need Docker.
+`just` lists the recipes, and `just ci` runs what CI runs, short of deploying.
+
+`devenv up` serves the preview with hot reload next to the stylesheet watcher. To do the same
+by hand, build the stylesheet, then serve:
 
 ```shell
-npm install
+just preview-css
 dx serve --package dioxus-daisyui-components --bin preview --features preview --platform web
 ```
 
@@ -188,8 +194,8 @@ fails the build. See
 [ADR-0009](docs/adr/0009-an-example-is-a-file-that-is-rendered-and-printed.md). The tab is
 syntax-highlighted, and the highlighting is worked out over that same text when the module is
 compiled, so nothing is parsed at page load. Browser Preview builds compile tree-sitter's C
-runtime for `wasm32-unknown-unknown` and need a `clang` that targets it, which `devenv.nix` and
-the Dagger build container both provide. Desktop builds use the native C compiler. See
+runtime for `wasm32-unknown-unknown` and need a `clang` that targets it, which `devenv.nix`
+provides. Desktop builds use the native C compiler. See
 [ADR-0033](docs/adr/0033-example-code-is-highlighted-at-compile-time.md). A new example
 is a new file and an entry in the Component's `docs/mod.rs`; the documentation macro declares
 the module, includes its source, and writes its `ExampleSection` into the generated page. The root
@@ -209,10 +215,11 @@ daisyUI has, one naming `dark` would re-theme the site from inside the page docu
 inside a screenshot baseline; `tests/browser/theme_controller.spec.ts` fails the build if one
 does.
 
-`dx` runs its pinned Tailwind (v4.1.5) over `tailwind.css` and writes
-`assets/tailwind.css`, which `asset!` then bundles. That output is generated and
-git-ignored, so a clean checkout has to go through `dx` at least once before plain `cargo`
-commands that enable the Preview can resolve the asset.
+`just preview-css` runs the Tailwind CLI and daisyUI that `package-lock.json` pins over
+`style.css` and writes `assets/style.css`, which `asset!` then bundles. That output is generated
+but committed, so plain `cargo` commands that enable the Preview resolve the asset in a clean
+checkout. Rerun it after changing a class in RSX (`devenv up` keeps it running), and commit the
+result; `just preview-build` rebuilds it before bundling.
 
 The repository root is one unpublished Cargo package. Its library exports every component from
 `src/components/`, while its `preview` binary is gated behind the `preview` feature and re-exports
@@ -222,20 +229,21 @@ are authoring inputs only: component manifests exclude them from installs and th
 include list excludes them from the library package. See
 [ADR-0025](docs/adr/0025-the-registry-is-a-root-library-with-a-gated-preview.md).
 
-Three checks run in CI and are runnable locally:
+The checks are `just` recipes, and CI runs each in the devenv shell:
 
 ```shell
-dagger check preview:install                # install every component into a scratch app and compile it
-./scripts/check-browser.sh                  # drive the built preview in a browser
-dagger check preview:test                   # check documentation policy, primitive pins, and the field convention
+just test                                   # check documentation policy, primitive pins, and the field convention
+just install                                # install every component into a scratch app and compile it
+just preview-build && just test-browser     # drive the built preview in a browser
+just check-browser                          # the browser seam, screenshots included (local only)
 ```
 
-The install seam runs entirely in Dagger, against the toolchain the Registry itself builds with.
-`preview:install:closure` installs each dependency-bearing component on its own and compiles the
-closure it pulls in; `preview:install:registry` lists the Registry, installs all of it, and compiles
-the result for the host and for `wasm32-unknown-unknown`. Both install into `tests/fixtures/install`,
-a checked-in scratch app rather than one scaffolded per run, because `dx new` drives its template
-through an interactive prompt and refuses to run without a TTY.
+The install seam runs against the toolchain the Registry itself builds with. `just install-closure`
+installs each dependency-bearing component on its own and compiles the closure it pulls in;
+`just install-registry` lists the Registry, installs all of it, and compiles the result for the
+host and for `wasm32-unknown-unknown`. Both install into fresh copies of `tests/fixtures/install`
+under `target/install`: a checked-in scratch app rather than one scaffolded per run, because
+`dx new` drives its template through an interactive prompt and refuses to run without a TTY.
 
 The closure check also installs each date Component independently. Their manifests enable
 `time/wasm-bindgen` so installed browser consumers receive the JS clock; native consumers keep
@@ -249,7 +257,7 @@ primitive dependency declaration. Generic layout, manifest, source, README, Exam
 page validation comes from
 [`dioxus-registry-preview`](https://crates.io/crates/dioxus-registry-preview) 0.2.0.
 
-`check-browser.sh` builds the preview and runs `tests/browser` against it with Playwright:
+`just check-browser` (`scripts/check-browser.sh`) builds the preview and runs `tests/browser` against it with Playwright:
 computed styles for every value of every axis, a caller's classes surviving the merge, and
 focus and ARIA behaviour on chromium, firefox and webkit, plus one screenshot per component
 page per theme. Everything below the builds runs in a pinned container, so Docker has to be
@@ -269,20 +277,21 @@ By default the base is the commit a dirty tree sits on, and otherwise where the 
 ./scripts/check-browser.sh --reuse
 ```
 
-The behavioural half of that suite has a second entry point that runs entirely in Dagger,
-against the Preview the `preview` module serves rather than against a dist built on the host:
+The behavioural half of that suite has a second entry point, which is the one CI runs: it drives
+the bundle `just preview-build` leaves in `dist`, built once rather than at two commits:
 
 ```shell
-dagger check playwright:test                       # the behavioural specs, against the served preview
-dagger api call playwright report -o ./report      # the HTML report, after a run that failed
+just preview-build
+just test-browser                                  # the behavioural specs, against dist/public
+just test-browser --project chromium accordion     # arguments go to playwright test
 ```
 
-Nothing of this repository's own is needed to run it: `dagger.toml` wires `preview:service` into
-the [`playwright`](https://github.com/dagger/playwright) module, which derives its image from the
-`@playwright/test` version `tests/browser/package-lock.json` pins, so both entry points drive the
-browsers that release was tested against. The rendering specs are not reached this way. They are
-only meaningful once the base commit's build has been recorded, which is `check-browser.sh`'s job,
-so they skip themselves here.
+It runs in the Playwright image of the `@playwright/test` version
+`tests/browser/package-lock.json` pins, so it needs Docker too, and drives the browsers that
+release was tested against. A failed run leaves its HTML report in
+`tests/browser/playwright-report`, which CI uploads. The rendering specs are not reached this way.
+They are only meaningful once the base commit's build has been recorded, which is
+`check-browser.sh`'s job, so they skip themselves here.
 
 Browser tests live outside component directories. Colocated examples are excluded explicitly by
 every component manifest, and a missing exclusion target fails the install.

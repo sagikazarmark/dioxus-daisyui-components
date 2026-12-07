@@ -6,22 +6,22 @@
     {
       "name": "field",
       "git": "https://github.com/sagikazarmark/dioxus-daisyui-components.git",
-      "rev": "86a28ea6bdc07683ea16f145f131fb7784457a27"
+      "rev": "e0845a754fd26f481cbc3264d4cf36b51977f67f"
     },
     {
       "name": "input",
       "git": "https://github.com/sagikazarmark/dioxus-daisyui-components.git",
-      "rev": "86a28ea6bdc07683ea16f145f131fb7784457a27"
+      "rev": "e0845a754fd26f481cbc3264d4cf36b51977f67f"
     },
     {
       "name": "native_select",
       "git": "https://github.com/sagikazarmark/dioxus-daisyui-components.git",
-      "rev": "86a28ea6bdc07683ea16f145f131fb7784457a27"
+      "rev": "e0845a754fd26f481cbc3264d4cf36b51977f67f"
     },
     {
       "name": "button",
       "git": "https://github.com/sagikazarmark/dioxus-daisyui-components.git",
-      "rev": "86a28ea6bdc07683ea16f145f131fb7784457a27"
+      "rev": "e0845a754fd26f481cbc3264d4cf36b51977f67f"
     }
   ],
   "cargoDependencies": [
@@ -38,12 +38,17 @@
     },
     {
       "name": "schemaform",
-      "version": "0.6.1",
+      "version": "0.7.0",
       "default_features": true
     },
     {
       "name": "schemaform-dioxus",
-      "version": "0.6.1",
+      "version": "0.7.0",
+      "default_features": true
+    },
+    {
+      "name": "serde_json",
+      "version": "=1.0.154",
       "default_features": true
     }
   ]

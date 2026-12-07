@@ -7,25 +7,20 @@ import { defineConfig, devices } from "@playwright/test";
  * in, and both pin the same playwright release, so both drive the browsers that
  * release was tested against:
  *
- * `./scripts/check-browser.sh` builds the preview twice and runs the whole
- * suite, rendering specs included, inside the pinned container. It is the only
- * entry point they run under, because it is the one that records the baselines
- * they are compared against.
+ * `just check-browser` (`./scripts/check-browser.sh`) builds the preview twice
+ * and runs the whole suite, rendering specs included, inside the pinned
+ * container. It is the only entry point they run under, because it is the one
+ * that records the baselines they are compared against.
  *
- * `dagger check playwright:test` runs the behavioural specs against the service
- * the preview module builds and serves, with no dist and no container of this
- * repository's own. It records no baselines, so the rendering specs skip
- * themselves there.
+ * `just test-browser` runs the behavioural specs against the bundle
+ * `just preview-build` left in dist, in the same Playwright image. It records
+ * no baselines, so the rendering specs skip themselves there.
  */
 
-// Where the preview under test is. The `playwright` Dagger module binds the
-// preview module's service into the test container and names it here, in which
-// case the suite drives that build and starts nothing itself; otherwise
-// `./scripts/check-browser.sh` has built a dist for the webServer block below
-// to serve.
+// Where the preview under test is: the webServer block below serves the dist
+// the entry point built.
 const port = 8080;
-const wired = process.env.PLAYWRIGHT_BASE_URL;
-const baseURL = wired ?? `http://127.0.0.1:${port}`;
+const baseURL = `http://127.0.0.1:${port}`;
 
 // The rendering specs, which are the only ones that do not run on every
 // engine. ADR-0007 records why screenshots are page-level and single-engine.
@@ -33,14 +28,12 @@ const rendering = "**/rendering.spec.ts";
 
 export default defineConfig({
   testDir: ".",
-  // Warms a wired Preview service before the first spec; see global-setup.ts.
-  globalSetup: "./global-setup.ts",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  // The HTML report is what `dagger api call playwright report -o <dir>` pulls
-  // out of a failed run, and what a local run leaves behind to open; the list
-  // reporter is what either one reads while it goes.
+  // The HTML report is what CI uploads from a failed run, and what a local run
+  // leaves behind to open; the list reporter is what either one reads while it
+  // goes.
   reporter: [["list"], ["html", { open: "never" }]],
   timeout: 60 * 1000,
   expect: { timeout: 15 * 1000 },
@@ -87,16 +80,12 @@ export default defineConfig({
   // the baselines, and then the change's, to compare against them) so which
   // build is on the port is the whole meaning of a pass. An existing server is
   // never reused: attaching to the previous pass's would compare a build
-  // against itself. A wired service is the one exception, and not one of these
-  // two builds at all: the preview module built it and Dagger is running it, so
-  // starting a second server here would serve a dist nobody built.
-  webServer: wired
-    ? undefined
-    : {
-        command: "node ./serve.mjs",
-        env: { PORT: String(port), ...(process.env.DIST ? { DIST: process.env.DIST } : {}) },
-        url: baseURL,
-        reuseExistingServer: false,
-        stdout: "pipe",
-      },
+  // against itself.
+  webServer: {
+    command: "node ./serve.mjs",
+    env: { PORT: String(port), ...(process.env.DIST ? { DIST: process.env.DIST } : {}) },
+    url: baseURL,
+    reuseExistingServer: false,
+    stdout: "pipe",
+  },
 });

@@ -15,6 +15,10 @@ target/
 # Node
 node_modules/
 
+# The Preview's web bundle (`just preview-build`) and wrangler's local state
+/dist/
+/.wrangler/
+
 # Playwright's output. The screenshot baselines are rendered from the base
 # commit at the start of every run rather than stored, so they are output too.
 tests/browser/screenshots/
