@@ -6,22 +6,22 @@
     {
       "name": "field",
       "git": "https://github.com/sagikazarmark/dioxus-daisyui-components.git",
-      "rev": "704ac3cf3cd3ce94a4c1cdba83f323e404f9aec6"
+      "rev": "9c1ad3041eb49287e2c4bffae5eee9e8ecc90a3d"
     },
     {
       "name": "input",
       "git": "https://github.com/sagikazarmark/dioxus-daisyui-components.git",
-      "rev": "704ac3cf3cd3ce94a4c1cdba83f323e404f9aec6"
+      "rev": "9c1ad3041eb49287e2c4bffae5eee9e8ecc90a3d"
     },
     {
       "name": "native_select",
       "git": "https://github.com/sagikazarmark/dioxus-daisyui-components.git",
-      "rev": "704ac3cf3cd3ce94a4c1cdba83f323e404f9aec6"
+      "rev": "9c1ad3041eb49287e2c4bffae5eee9e8ecc90a3d"
     },
     {
       "name": "button",
       "git": "https://github.com/sagikazarmark/dioxus-daisyui-components.git",
-      "rev": "704ac3cf3cd3ce94a4c1cdba83f323e404f9aec6"
+      "rev": "9c1ad3041eb49287e2c4bffae5eee9e8ecc90a3d"
     }
   ],
   "cargoDependencies": [
