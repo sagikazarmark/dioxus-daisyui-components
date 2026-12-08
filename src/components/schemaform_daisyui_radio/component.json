@@ -6,12 +6,12 @@
     {
       "name": "schemaform_daisyui",
       "git": "https://github.com/sagikazarmark/dioxus-daisyui-components.git",
-      "rev": "cea877eff9a2e4c2a28e2d5d6baf753d64f7abb9"
+      "rev": "22291cd7b86f199973dc0f82aeca5e373e902526"
     },
     {
       "name": "radio_group",
       "git": "https://github.com/sagikazarmark/dioxus-daisyui-components.git",
-      "rev": "cea877eff9a2e4c2a28e2d5d6baf753d64f7abb9"
+      "rev": "22291cd7b86f199973dc0f82aeca5e373e902526"
     }
   ],
   "cargoDependencies": [
