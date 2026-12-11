@@ -5152,9 +5152,9 @@ dependencies = [
 
 [[package]]
 name = "schemaform"
-version = "0.8.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dedbae28b908b464d251db4f273aa93970ed0cf7b2b90d82b021dd033aa677b7"
+checksum = "4e929e61ae50d2748bcfab524491c903107db6ea5dbe949551ce2f173efe1790"
 dependencies = [
  "jsonptr",
  "jsonschema",
@@ -5168,9 +5168,9 @@ dependencies = [
 
 [[package]]
 name = "schemaform-dioxus"
-version = "0.8.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "38fc80f56a4170c6b31e42bd57da92299e34378570f4626ce2c5630c606d7334"
+checksum = "0b0d75d0d1d931ef0bc8083544b06133f6cfb59739d50915999b4f614c167a0b"
 dependencies = [
  "dioxus",
  "dioxus-core",
