@@ -6,7 +6,7 @@ dioxus_registry_preview::component! {
         },
         colors {
             title: "Colours",
-            description: "Every value of the colour axis, which daisyUI expresses as two custom properties the parts of this component are drawn from.",
+            description: "Every value of the colour axis, inherited by the groove, fill and handle.",
         },
         sizes {
             description: "Every value of the size axis, which is one thumb size the height of everything else is derived from.",

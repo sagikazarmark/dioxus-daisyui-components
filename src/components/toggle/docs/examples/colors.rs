@@ -4,7 +4,7 @@ use crate::components::toggle::{Toggle, ToggleColor};
 
 /// Every value of the colour axis, rendered pressed.
 ///
-/// Pressed is the state worth showing the colours in: daisyUI's `btn-active`
+/// Pressed is the state worth showing the colours in: daisyUI's pressed rule
 /// darkens whatever colour the button already carries, so an unpressed row would
 /// say what the button component's page already says.
 ///

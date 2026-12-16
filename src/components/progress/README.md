@@ -60,8 +60,8 @@ registry adds no animation of its own. A caller who wants one adds `transition-[
 `class` on the indicator, which is a Tailwind utility rather than a stylesheet, so it stays
 inside ADR-0002.
 
-The second is that **the indeterminate state has no daisyUI styling**, which is the same gap the
-checkbox has for the same kind of reason. daisyUI's rule is `.progress:indeterminate`, a native
+The second is that **the indeterminate state has no daisyUI styling**.
+daisyUI's rule is `.progress:indeterminate`, a native
 pseudo-class that matches a `progress` element with no `value` attribute and can never match a
 `div`. The primitive does report the state (`data-state="indeterminate"`, and `aria-valuenow` is
 absent, which is what a screen reader announces) so the bar is correct where it is read and bare

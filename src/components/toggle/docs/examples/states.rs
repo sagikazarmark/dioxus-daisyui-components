@@ -4,9 +4,8 @@ use crate::components::toggle::{Toggle, ToggleColor};
 
 /// Every state a toggle renders in.
 ///
-/// The pressed pair differ in a class this component emits, which is the whole
-/// of Tier 2: `aria-pressed` says the same thing to a screen reader either way,
-/// and daisyUI reads none of it.
+/// The first pair carry identical classes. daisyUI darkens the one whose
+/// `aria-pressed` is true.
 ///
 /// The disabled pair emit nothing extra at all. The primitive sets the native
 /// `disabled` attribute, daisyUI's rule is `.btn:disabled`, and the attribute

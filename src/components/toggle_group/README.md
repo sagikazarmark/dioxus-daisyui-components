@@ -15,17 +15,11 @@ happen to look like buttons: pressing one releases the last.
 
 ## State bridging
 
-**Tier 2** on the pressed state. daisyUI's pressed button is `btn-active`, and it matches no ARIA
-attribute at all: `aria-pressed`, which the primitive sets on every item, appears nowhere in
-daisyUI's stylesheet, not once in a megabyte of it. So the class is emitted from Rust as a
-complete literal.
-
-The state is **lifted** (ADR-0006), the way the select's value is. `ToggleGroup` seeds a signal
-from `default_pressed`, always hands the primitive a controlled set, and intercepts the change
-callback, so a controlled caller and an uncontrolled one both work and this component is the only
-writer. The set then travels to the items through a context of the component's own, because the
-primitive's context is private and the class belongs on the item rather than on the element that
-knows the set.
+**Tier 1** on the pressed state. The Primitive checks each item's index against the pressed
+set and renders a toggle button with `aria-pressed`. daisyUI styles `.btn[aria-pressed="true"]`
+directly, so the Registry needs neither Lifted state (ADR-0006) nor a second context for items.
+`pressed`, `default_pressed` and `on_pressed_change` go straight to the group Primitive for
+both single and multiple selection.
 
 The disabled state is not bridged and does not need to be: the primitive sets the `disabled`
 attribute on each `button`, and daisyUI's rule is `.btn:disabled`. It is a native attribute rather
@@ -56,10 +50,6 @@ an escape hatch out of it.
 Both enums expose `ALL`, listing every value of the axis. The preview iterates it to render every
 axis value and the browser specs assert computed styles over the same rendered set.
 
-`btn-active` is not an axis. It is what this component emits for the pressed state, and a caller
-who set it themselves would be lying about the state to daisyUI while `aria-pressed` said
-otherwise.
-
 ## Deviations
 
 **Items must be direct children of the group.** daisyUI rounds a joined row's ends through
@@ -82,7 +72,7 @@ follows everywhere; a toolbar is `horizontal: true`.
 
 ## daisyUI classes deliberately not used
 
-- `btn-active` as a caller-facing axis: it is what the pressed state emits, above.
+- `btn-active`: the item's `aria-pressed` already selects the same paint.
 - `btn-outline`, `btn-soft`, `btn-dash`, `btn-ghost`, `btn-link`, `btn-wide`, `btn-block`,
   `btn-square`, `btn-circle`: the button component's other looks, which are not exposed here for
   the same reason they are not exposed there: a caller reaches them through `class`, which

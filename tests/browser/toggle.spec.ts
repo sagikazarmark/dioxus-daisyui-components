@@ -7,9 +7,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("styling", () => {
-  // Both rows are rendered pressed, which is the state this component emits a
-  // class for: an unpressed row would assert the button component's axes over
-  // again rather than this one's.
+  // Both rows exercise the button axes with aria-pressed="true".
   test("every colour applies a colour of its own", async ({ page }) => {
     await expectAxisVaries(page, "color", "background-color");
   });
@@ -22,12 +20,10 @@ test.describe("styling", () => {
     const toggle = page.locator("#caller-attributes");
     const classes = ((await toggle.getAttribute("class")) ?? "").split(/\s+/);
 
-    // The component's own, including the class it emits for the pressed state,
-    // and then the caller's, on one element.
     expect(classes).toContain("btn");
     expect(classes).toContain("btn-primary");
-    expect(classes).toContain("btn-active");
     expect(classes).toContain("rounded-none");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
 
     // And the caller's applies, rather than merely surviving the merge, over a
     // corner radius daisyUI's own class sets, which the caller wins on cascade
@@ -40,23 +36,33 @@ test.describe("behaviour", () => {
   const changes = (page: Page) => page.getByTestId("changes");
   const state = (page: Page) => page.getByTestId("state");
 
-  // Tier 2, observed from the outside: a pressed toggle and a released one
-  // report the same state to a screen reader through `aria-pressed`, and paint
-  // differently only because a class was emitted. Which class does it is
-  // deliberately not asserted here; that is composition, and ADR-0007 keeps
-  // these specs off it.
-  test("a pressed toggle is painted as well as announced", async ({ page }) => {
+  test("aria-pressed changes the paint without a modifier class", async ({ page }) => {
     const released = page.locator("#released");
     const pressed = page.locator("#pressed");
 
     await expect(released).toHaveAttribute("aria-pressed", "false");
     await expect(pressed).toHaveAttribute("aria-pressed", "true");
+    const classes = await released.getAttribute("class");
+    expect(await pressed.getAttribute("class")).toBe(classes);
 
     const [releasedPaint, pressedPaint] = await computedStyle(
       page.locator("#released, #pressed"),
       "background-color",
     );
     expect(pressedPaint, "a pressed toggle paints like a released one").not.toBe(releasedPaint);
+
+    // Compare at rest: daisyUI gives :focus-visible its own paint over both
+    // the ARIA and forced-active looks. The keyboard ring must still show.
+    await released.press("Space");
+    await expect(released).toHaveAttribute("aria-pressed", "true");
+    await expect(released).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Tab");
+    await expect(released).toHaveCSS("background-color", pressedPaint);
+    expect(await released.getAttribute("class")).toBe(classes);
+    await released.press("Space");
+    await expect(released).toHaveAttribute("aria-pressed", "false");
+    await page.keyboard.press("Tab");
+    await expect(released).toHaveCSS("background-color", releasedPaint);
   });
 
   test("a click and a keyboard press both flip the state", async ({ page }) => {
@@ -103,8 +109,7 @@ test.describe("behaviour", () => {
 
     await expect(state(page)).toHaveText("released");
 
-    // The toggle reports through the callback and the caller writes the state
-    // back, which is the lift ADR-0006 describes seen from the outside.
+    // Only the user interaction calls on_pressed_change.
     await toggle.click();
     await expect(state(page)).toHaveText("pressed");
     await expect(changes(page)).toHaveText("1");
@@ -115,5 +120,6 @@ test.describe("behaviour", () => {
     await outside.click();
     await expect(state(page)).toHaveText("released");
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(changes(page)).toHaveText("1");
   });
 });

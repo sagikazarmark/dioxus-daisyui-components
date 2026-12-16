@@ -101,7 +101,7 @@ hook is a possible follow-up.
 
 The adorned arm leans on wrapper-selector internals (`.input input`,
 `.input:has(>input[disabled])`) that have shifted within daisyUI 5.x minors. The Registry pins
-5.7.17 for its specs; consumers should install daisyUI 5.7 or later.
+5.8.3 for its specs, the minimum supported daisyUI version.
 
 ## Conformance
 

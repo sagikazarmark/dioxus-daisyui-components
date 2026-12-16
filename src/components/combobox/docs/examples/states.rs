@@ -8,7 +8,7 @@ use crate::examples::combobox::options::Options;
 ///
 /// The disabled one needs no class of its own: the primitive puts the attribute
 /// on the field, which is a real `input`, and daisyUI's `.input` matches it. The
-/// chosen row does need one: `.menu` matches no ARIA attribute at all, so
+/// chosen row does need one: `.menu` does not match `aria-selected`, so
 /// `menu-active` is the only thing telling it from the rest, and it is emitted
 /// from the value this component lifted (ADR-0006).
 ///

@@ -187,9 +187,8 @@ pub fn Tabs(
 /// rule from the active one, so a wrapper around either would leave the tab
 /// unstyled and the panel invisible.
 ///
-/// The active tab is **Tier 1**. daisyUI's own rule is
-/// `.tab-active, [aria-selected=true], [aria-current=true], [aria-current=page]`
-/// and the primitive sets `aria-selected`, so nothing here emits a class for
+/// The active tab is **Tier 1**. daisyUI matches `[aria-selected=true]`
+/// and the Primitive sets `aria-selected`, so nothing here emits a class for
 /// it. Nor for the disabled state: the primitive sets the `disabled` attribute
 /// on the `button` it renders, which daisyUI matches directly.
 #[component]

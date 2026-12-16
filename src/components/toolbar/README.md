@@ -109,7 +109,7 @@ the last one, which resolves to no control at all, so nothing moves.
 
 - `join`, `join-item`, `join-horizontal`, `join-vertical`: the joined row, which is the toggle
   group's shape and is above.
-- `btn-active`: what a pressed control emits, which is the toggle's and the toggle group's. A
+- `btn-active`: daisyUI already styles `aria-pressed` on Toggle and ToggleGroup items. A
   toolbar button is a button that does something rather than one that stays down; a toolbar of
   toggles is toggles written inside a toolbar.
 - `btn-outline`, `btn-soft`, `btn-dash`, `btn-ghost`, `btn-link`, `btn-square`, `btn-circle`: the

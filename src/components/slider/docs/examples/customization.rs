@@ -14,6 +14,7 @@ use crate::components::slider::{
 /// component's utilities off so that the caller's are the only ones on the
 /// element (ADR-0004). The groove and the fill are left alone, so what daisyUI's
 /// colour class reaches and what the caller reached are visible side by side.
+/// Give the square a contrasting centre so it stands out against the full-height fill.
 #[component]
 pub fn Example() -> Element {
     rsx! {
@@ -36,7 +37,7 @@ pub fn Example() -> Element {
                     SliderRange {}
                     SliderThumb {
                         appearance: SliderThumbAppearance::None,
-                        class: "bg-secondary absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-none",
+                        class: "absolute top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-none border-4 border-secondary bg-secondary-content focus-visible:outline-2 focus-visible:outline-offset-2",
                     }
                 }
             }

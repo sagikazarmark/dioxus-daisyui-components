@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 test.describe("styling", () => {
   // daisyUI's colour classes set `color` and `--range-thumb`, and every part
   // this component draws takes its colour from one of the two (ADR-0016). The
-  // fill is `bg-current`, so it is the one that reads the first of them back.
+  // fill reads `--range-progress`, which defaults to currentColor.
   test("every colour fills the slider differently", async ({ page }) => {
     expectVaries(await computedStyle(fills(page, "color"), "background-color"), "color");
   });
@@ -33,7 +33,7 @@ test.describe("styling", () => {
   });
 
   test("the track's appearance axis decides whether the groove is drawn", async ({ page }) => {
-    expectVaries(await computedStyle(tracks(page, "track"), "background-color"), "track");
+    expectVaries(await computedStyle(tracks(page, "track"), "background-color", "::before"), "track");
   });
 
   test("the range's appearance axis decides whether the fill is drawn", async ({ page }) => {
@@ -72,7 +72,7 @@ test.describe("styling", () => {
   // The one thing the utilities have to get right that daisyUI would otherwise
   // have done: a native range ends the thumb's travel half a thumb in from each
   // end, and `.range` clips anything that hangs over.
-  test("the groove is inset by half a handle, so a handle at the end is whole", async ({
+  test("the track insets thumb travel by half a handle, so an end handle is whole", async ({
     page,
   }) => {
     const root = page.locator("#stepped");
@@ -84,6 +84,74 @@ test.describe("styling", () => {
     expect(
       Math.abs(rootBox!.x + rootBox!.width - (track!.x + track!.width) - thumb!.width / 2),
     ).toBeLessThan(1);
+  });
+
+  test("the groove spans the root and only gains a border in forced colours", async ({ page }) => {
+    const root = page.locator("#controlled");
+    const track = root.locator("> *");
+    const groove = await track.evaluate((node) => {
+      const style = getComputedStyle(node, "::before");
+      return {
+        width: parseFloat(style.width),
+        height: parseFloat(style.height),
+        border: style.borderTopWidth,
+        color: style.backgroundColor,
+      };
+    });
+    const box = (await root.boundingBox())!;
+    expect(groove.width).toBeCloseTo(box.width, 0);
+    expect(groove.height).toBeCloseTo(box.height / 2, 0);
+    expect(groove.border).toBe("0px");
+    expect(groove.color).not.toBe("rgba(0, 0, 0, 0)");
+
+    await page.emulateMedia({ forcedColors: "active" });
+    expect(await computedStyle(track, "border-top-width", "::before")).toEqual(["1px"]);
+    await expect(root.getByRole("slider")).toHaveCSS("border-top-style", "solid");
+    const [canvas] = await computedStyle(page.locator("html"), "background-color");
+    await expect(track.locator("> :first-child")).not.toHaveCSS("background-color", canvas);
+  });
+
+  test("full-height progress reaches one thumb or spans the two centres", async ({ page }) => {
+    for (const id of ["#controlled", "#span"]) {
+      const root = page.locator(id);
+      const box = (await root.boundingBox())!;
+      const fill = (await root.locator("> * > :first-child").boundingBox())!;
+      const centres = await root.getByRole("slider").evaluateAll((buttons) =>
+        buttons.map((button) => {
+          const rect = button.getBoundingClientRect();
+          return rect.left + rect.width / 2;
+        }),
+      );
+      expect(centres).toHaveLength(id === "#span" ? 2 : 1);
+      expect(fill.height).toBeCloseTo(box.height, 0);
+      expect(fill.x).toBeCloseTo(centres.length === 2 ? centres[0] : box.x, 0);
+      expect(fill.x + fill.width).toBeCloseTo(centres.at(-1)!, 0);
+    }
+  });
+
+  test("both handles follow the range properties and show unclipped focus", async ({ page }) => {
+    const root = page.locator("#span");
+    const handles = root.getByRole("slider");
+    await root.evaluate((node) => {
+      node.style.setProperty("--range-radius", "7px");
+      node.style.setProperty("--range-p", "3px");
+      node.style.setProperty("--range-progress", "rgb(12, 34, 56)");
+      node.style.setProperty("--range-fill", "0.5");
+    });
+    const fill = root.locator("> * > :first-child");
+    await expect(fill).toHaveCSS("background-color", "rgb(12, 34, 56)");
+    await expect(fill).toHaveCSS("opacity", "0.5");
+    for (const handle of await handles.all()) {
+      await expect(handle).toHaveCSS("border-radius", "7px");
+      await expect(handle).toHaveCSS("border-top-width", "3px");
+      await expect(handle).toHaveCSS("border-top-color", "rgb(12, 34, 56)");
+    }
+    await handles.first().focus();
+    await page.keyboard.press("Tab");
+    await expect(handles.last()).toBeFocused();
+    await expect(handles.last()).toHaveCSS("outline-width", "2px");
+    await expect(handles.last()).toHaveCSS("outline-offset", "2px");
+    await expect(root).toHaveCSS("overflow", "visible");
   });
 });
 
@@ -263,6 +331,8 @@ test.describe("behaviour", () => {
     const thumb = thumbOf(page, "#disabled");
 
     await expect(root).toHaveAttribute("data-disabled", "true");
+    await expect(root).toHaveCSS("opacity", "0.3");
+    await expect(root).toHaveCSS("cursor", "not-allowed");
 
     await thumb.focus();
     await page.keyboard.press("ArrowRight");

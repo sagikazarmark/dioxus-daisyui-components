@@ -47,7 +47,7 @@ pub fn Example() -> Element {
                 field_appearance: FieldAppearance::None,
                 description_appearance: FieldDescriptionAppearance::None,
                 error_appearance: FieldErrorAppearance::None,
-                class: "relative w-64",
+                class: "relative w-64 overflow-visible",
                 "data-testid": "field-aware-slider",
             }
             button {

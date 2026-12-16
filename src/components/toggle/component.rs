@@ -93,14 +93,8 @@ impl ToggleSize {
 
 /// A button that stays pressed, carrying daisyUI's `btn` classes.
 ///
-/// The pressed state is bridged at **Tier 2**: daisyUI's pressed button is
-/// `btn-active`, and `aria-pressed` (which the primitive does set, on this very
-/// element) appears nowhere in daisyUI's stylesheet. So the class is emitted
-/// from Rust as a complete literal, and the state is **lifted** (ADR-0006) to
-/// have something to emit it from: this component seeds a signal from
-/// `default_pressed`, always hands the primitive a controlled value, and
-/// intercepts the change callback, which leaves a controlled caller and an
-/// uncontrolled one both working and this component the only writer.
+/// Pressed state is **Tier 1**: daisyUI styles the Primitive's `aria-pressed`
+/// directly. The Primitive handles both controlled and uncontrolled values.
 ///
 /// The disabled state needs no such thing: the primitive sets the `disabled`
 /// attribute on the `button` and daisyUI's rule is `.btn:disabled`.
@@ -134,31 +128,19 @@ pub fn Toggle(
     attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
-    let mut uncontrolled = use_signal(|| default_pressed);
-
-    // Both are read here rather than inside the markup, and eagerly rather than
-    // only when the other is absent, so that this component subscribes to
-    // whichever of them is driving and re-renders, which is what puts the
-    // modifier class below on the element and takes it off again.
-    let is_pressed = pressed().unwrap_or(uncontrolled());
-
     let color = color.class();
     let size = size.class();
-    // Tier 2, and the whole reason the state is lifted.
-    let state = if is_pressed { "btn-active" } else { "" };
 
     let base = attributes!(button {
-        class: "btn {color} {size} {state}",
+        class: "btn {color} {size}",
     });
     let merged = merge_attributes(vec![base, attributes]);
 
     rsx! {
         toggle::Toggle {
-            pressed: Some(is_pressed),
-            on_pressed_change: move |pressed| {
-                uncontrolled.set(pressed);
-                on_pressed_change.call(pressed);
-            },
+            pressed,
+            default_pressed,
+            on_pressed_change,
             disabled,
             attributes: merged,
             {children}

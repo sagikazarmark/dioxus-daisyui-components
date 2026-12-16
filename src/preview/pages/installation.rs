@@ -23,8 +23,8 @@ pub fn InstallationPage(title: &'static str) -> Element {
                 p {
                     code { class: "kbd kbd-sm", "dx" }
                     " runs its own pinned Tailwind over a single stylesheet at your crate root,
-                     and that file is the only input it processes. Install daisyUI next to your
-                     crate:"
+                     and that file is the only input it processes. Install daisyUI 5.8.3 or later
+                     in 5.x next to your crate. Updating the Registry does not update your plugin:"
                 }
                 Code { language: "shell", source: INSTALL }
                 p {
@@ -76,7 +76,7 @@ pub fn InstallationPage(title: &'static str) -> Element {
     }
 }
 
-const INSTALL: &str = "npm install daisyui@5";
+const INSTALL: &str = "npm install 'daisyui@^5.8.3'";
 
 const STYLESHEET: &str = r#"@import "tailwindcss";
 @plugin "daisyui";"#;

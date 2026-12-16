@@ -5,7 +5,7 @@ use crate::components::slider::{Slider, SliderColor};
 /// Every value of the colour axis.
 ///
 /// daisyUI's colour classes set `color` and `--range-thumb` and nothing else, so
-/// the fill this component draws with `bg-current`, the groove it draws with
+/// the fill this component draws with `--range-progress`, the groove it draws with
 /// `--range-bg` (which is `currentColor` mixed down to a tenth) and the handle
 /// it fills with `--range-thumb` are all daisyUI's colour reached by daisyUI's
 /// own route (ADR-0016).

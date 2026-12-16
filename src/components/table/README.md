@@ -63,7 +63,7 @@ elements rather than replacing table semantics with generic containers.
 ## daisyUI classes deliberately not used
 
 - `table-md` - the unmodified table already has the same medium size.
-- `row-hover` - daisyUI 5.7.17 still defines this row class in its source but does not document it;
+- `row-hover` - daisyUI 5.8.3 still defines this row class in its source but does not document it;
   hover treatment remains caller styling rather than a typed Axis. A caller may still pass
   `class: "row-hover"` to `TableRow` deliberately.
 - Responsive-prefixed table classes - callers add them through `class`.

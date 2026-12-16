@@ -153,8 +153,8 @@ scaled down) unless the element above it carries `dropdown-open`, and that class
 or `data-*` attribute the primitive sets.
 
 **Tier 2** on the value as well, with the same lift, and this half is the select's own. daisyUI
-marks the chosen row of a menu with `menu-active`, and `.menu` matches **no ARIA attribute at
-all**: not the `aria-selected` the primitive puts on the option, not anything else. Without the
+marks the chosen row of a menu with `menu-active`. It also matches `aria-current`, but not
+the `aria-selected` the Primitive puts on the option. Without the
 class the chosen row would render identically to every other one.
 
 `Select` therefore owns both: it seeds open state from `default_open`, resolves value state from a

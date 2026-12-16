@@ -57,6 +57,25 @@ test.describe("styling", () => {
 
     expect(checkedMark, "checking did not bring out the mark").toBeGreaterThan(mark);
   });
+
+  test("aria-checked=mixed draws a visible dash instead of an empty box or tick", async ({ page }) => {
+    const mixed = checkbox(page, "Indeterminate");
+    await expect(mixed).toHaveAttribute("aria-checked", "mixed");
+    const [empty, tick, dash] = await page
+      .locator("#unchecked, #checked, #indeterminate")
+      .evaluateAll((buttons) =>
+        buttons.map((button) => {
+          const mark = getComputedStyle(button, "::before");
+          return { opacity: Number(mark.opacity), shape: mark.clipPath, rotation: mark.rotate };
+        }),
+      );
+    expect(dash.opacity).toBeGreaterThan(empty.opacity);
+    expect(dash.opacity).toBe(tick.opacity);
+    expect(dash.shape).not.toBe("none");
+    expect(dash.shape).not.toBe(tick.shape);
+    expect(dash.rotation).toBe("0deg");
+    expect(dash.rotation).not.toBe(tick.rotation);
+  });
 });
 
 test.describe("behaviour", () => {

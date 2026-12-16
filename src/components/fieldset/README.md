@@ -40,7 +40,7 @@ Component rather than a Fieldset part and demonstrates it as caller content insi
 Fieldset therefore does not duplicate the standalone Label interface or install it implicitly;
 callers may compose Label, Field parts, native labels, or controls without labels as appropriate.
 
-**The deprecated fieldset label class is not emitted.** The pinned daisyUI 5.7.17 CSS still defines
+**The deprecated fieldset label class is not emitted.** The pinned daisyUI 5.8.3 CSS still defines
 `fieldset-label`, but marks it deprecated in favour of `label`, matching the documentation. The
 standalone Label Component remains the owner of both label appearances.
 

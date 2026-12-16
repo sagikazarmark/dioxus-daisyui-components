@@ -11,10 +11,10 @@ dioxus_registry_preview::component! {
             description: "Every value of the size axis, smallest first.",
         },
         states {
-            description: "Pressed and released, which differ in a class, and disabled, which does not.",
+            description: "Pressed and released buttons, both enabled and disabled.",
         },
         controlled {
-            description: "The pressed state lifted all the way out to the caller, which is what this component does internally either way.",
+            description: "A controlled toggle that the caller can release from another button.",
         },
         customization {
             title: "Your own classes",
