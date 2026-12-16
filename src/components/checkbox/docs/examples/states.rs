@@ -5,10 +5,9 @@ use crate::components::checkbox::{Checkbox, CheckboxColor, CheckboxState};
 
 /// Every state a checkbox renders in, and one the caller drives.
 ///
-/// The checked and unchecked pair carry identical classes: daisyUI keys the
-/// difference on the `aria-checked` attribute the primitive sets, and the
-/// disabled pair on the `disabled` attribute, so nothing is emitted for any of
-/// the three, and the disabled attribute also makes the checkbox inert.
+/// The first three carry identical classes. daisyUI reads `aria-checked` on
+/// the button to draw an empty box, a tick or a dash. The native `disabled`
+/// attribute both mutes the next pair and makes them inert.
 ///
 /// The last one is controlled by this example rather than by itself, so the
 /// state travels out through the change callback and back in through the value

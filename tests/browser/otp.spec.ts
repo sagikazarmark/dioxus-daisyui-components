@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { axis, expectVaries, openPreview } from "./preview";
+import { axis, computedStyle, expectVaries, openPreview } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "otp" });
@@ -53,6 +53,53 @@ test("every appearance renders the boxes differently", async ({ page }) => {
   );
 
   expectVaries(rendered, "appearance");
+});
+
+test("the boxes fill the row and stay aligned with the digits on focus", async ({ page }) => {
+  for (const row of await axis(page, "appearance").all()) {
+    const input = row.locator("input");
+    const boxes = row.locator(":scope > span");
+    const positions = () => boxes.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const box = node.getBoundingClientRect();
+        const label = node.parentElement!.getBoundingClientRect();
+        return { x: box.left - label.left, y: box.top - label.top, width: box.width };
+      }),
+    );
+    const before = await positions();
+    const inset = () => input.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return parseFloat(style.paddingInlineStart) + parseFloat(style.textIndent);
+    });
+    const initialInset = await inset();
+    await input.fill("1234");
+    await expect(input).toBeFocused();
+    expect(await positions()).toEqual(before);
+    const last = before.at(-1)!;
+    expect(last.x + last.width).toBeCloseTo((await row.boundingBox())!.width, 0);
+
+    // A box is two characters wide. WebKit compensates for a one-pixel
+    // editing shift independently of the Apple font's first-box offset.
+    const character = before[0].width / 2;
+    const spacing = await input.evaluate((node) => parseFloat(getComputedStyle(node).letterSpacing));
+    const compensation = await page.evaluate(() =>
+      CSS.supports("-webkit-nbsp-mode", "space") ? 1 : 0,
+    );
+    expect(initialInset).toBeCloseTo(character / 2, 0);
+    expect(await inset()).toBeCloseTo(initialInset + compensation, 1);
+    expect(character + spacing).toBeCloseTo(before[2].x - before[1].x, 0);
+    await expect(boxes.last()).toHaveCSS("outline-width", "2px");
+    await expect(boxes.last()).not.toHaveCSS("outline-color", "rgba(0, 0, 0, 0)");
+    await expect(boxes.last()).toHaveCSS("border-right-width", "1px");
+    if (await row.evaluate((node) => node.classList.contains("otp-joined"))) {
+      await expect(boxes.first()).toHaveCSS("border-right-width", "0px");
+      const [offset] = await computedStyle(boxes.last(), "outline-offset");
+      expect(parseFloat(offset)).toBeLessThan(0);
+    } else {
+      await expect(boxes.first()).toHaveCSS("border-right-width", "1px");
+      await expect(row).toHaveCSS("clip-path", "inset(-3.5px)");
+    }
+  }
 });
 
 test("caller classes style the row while defining attributes stay fixed", async ({
@@ -137,6 +184,15 @@ test("the native disabled attribute prevents focus without changing the axes", a
   const disabled = page.locator("#disabled-otp");
 
   await expect(disabled).toBeDisabled();
+  await expect(enabled.locator("..")).toHaveCSS("cursor", "text");
+  await expect(disabled.locator("..")).toHaveCSS("cursor", "not-allowed");
+  const enabledBox = enabled.locator("..").locator("span").first();
+  const disabledBox = disabled.locator("..").locator("span").first();
+  await expect(disabledBox).toHaveCSS("box-shadow", "none");
+  for (const property of ["background-color", "border-top-color"]) {
+    const [paint] = await computedStyle(enabledBox, property);
+    await expect(disabledBox).not.toHaveCSS(property, paint);
+  }
   expect(await disabled.locator("..").getAttribute("class")).toBe(
     await enabled.locator("..").getAttribute("class"),
   );

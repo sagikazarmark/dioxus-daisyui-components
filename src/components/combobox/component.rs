@@ -251,10 +251,10 @@ impl ComboboxListAppearance {
 /// so the option that is highlighted is named by `aria-activedescendant` and
 /// reported as `data-highlighted`, which daisyUI matches nowhere.
 ///
-/// [`ComboboxOptionAppearance::Default`] therefore emits a **Bridged utility**:
-/// daisyUI's own `menu-focus`, written as a variant of the attribute the
-/// primitive already sets, so that nothing is recomputed in Rust and the
-/// primitive stays the only owner of the state.
+/// [`ComboboxOptionAppearance::Default`] therefore paints the highlight with
+/// **Bridged utilities**. daisyUI 5.8.3 nests `menu-focus` under `.menu`, so
+/// Tailwind no longer generates a variant of that class (ADR-0036). Leave
+/// the chosen row to `menu-active`, as daisyUI's own focus rule does.
 /// [`ComboboxOptionAppearance::None`] emits nothing, for the reason
 /// [`ComboboxListAppearance`] records (ADR-0004).
 #[derive(Copy, Clone, Debug, PartialEq, Default)]
@@ -273,7 +273,14 @@ impl ComboboxOptionAppearance {
     /// scanner can see it.
     pub const fn class(self) -> &'static str {
         match self {
-            Self::Default => "data-[highlighted=true]:menu-focus",
+            Self::Default => concat!(
+                "data-[highlighted=true]:not-aria-selected:bg-base-content/10 ",
+                "data-[highlighted=true]:not-aria-selected:text-base-content ",
+                "forced-colors:data-[highlighted=true]:outline-solid ",
+                "forced-colors:data-[highlighted=true]:outline-2 ",
+                "forced-colors:data-[highlighted=true]:outline-current ",
+                "forced-colors:data-[highlighted=true]:-outline-offset-2",
+            ),
             Self::None => "",
         }
     }
@@ -283,7 +290,7 @@ impl ComboboxOptionAppearance {
 ///
 /// This is the half of the lift (ADR-0006) that is this component's own, and it
 /// is the select's for the same reason: daisyUI marks the chosen row of a menu
-/// with `menu-active`, `.menu` matches no ARIA attribute at all, and the
+/// with `menu-active`, `.menu` does not match `aria-selected`, and the
 /// primitive's context is private, so an option cannot read the value from the
 /// primitive and [`Combobox`] provides it alongside.
 struct Selection<T: Clone + PartialEq + 'static> {
@@ -705,9 +712,7 @@ pub fn ComboboxOption<T: Clone + PartialEq + 'static>(
     let selection = use_context::<Selection<T>>();
 
     // Tier 2 on the chosen state, on the option rather than on its wrapper:
-    // daisyUI's active row is `li > .menu-active`, and `.menu` matches no ARIA
-    // attribute at all, so `aria-selected`, which the primitive does set, is
-    // invisible to it.
+    // daisyUI matches `aria-current`, not the Primitive's `aria-selected`.
     let selected = if *selection.value.read() == Some(value()) {
         "menu-active"
     } else {

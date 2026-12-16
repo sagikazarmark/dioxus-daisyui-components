@@ -14,7 +14,7 @@ dioxus_registry_preview::component! {
             description: "A row and a column: one prop deciding both the layout and the arrow keys.",
         },
         states {
-            description: "Pressed, unpressed and disabled (one of which needs a class of ours) plus a group this page controls.",
+            description: "Pressed, unpressed and disabled items, plus a group this page controls.",
         },
         customization {
             title: "Your own classes",

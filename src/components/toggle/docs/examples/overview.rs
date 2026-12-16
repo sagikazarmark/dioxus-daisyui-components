@@ -4,13 +4,10 @@ use crate::components::toggle::{Toggle, ToggleColor};
 
 /// Three toggles that answer to nobody, one of them pressed to start with.
 ///
-/// `default_pressed` seeds the state this component lifts, so the third is
-/// pressed on the first render rather than after the first click, and daisyUI's
-/// active class is on it from that same first render.
+/// `default_pressed` seeds the Primitive's state, so the third is pressed on
+/// the first render. daisyUI reads the same `aria-pressed` a screen reader does.
 ///
-/// Each is a button: it takes focus, Enter and Space work on it, and it
-/// announces its state through `aria-pressed` rather than through the class that
-/// paints it.
+/// Each is a button: it takes focus and Enter and Space work on it.
 #[component]
 pub fn Example() -> Element {
     rsx! {

@@ -2,8 +2,7 @@ use dioxus::prelude::*;
 
 use crate::components::toggle::{Toggle, ToggleColor};
 
-/// The pressed state lifted all the way out to the caller, which is what this
-/// component does internally either way.
+/// The caller controls the pressed state.
 ///
 /// The toggle reports through the callback and this example writes the state
 /// back, so what is on screen is what the page decided, including the half an

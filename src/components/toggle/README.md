@@ -12,17 +12,11 @@ stands on its own, next to whatever else the caller wrote.
 
 ## State bridging
 
-**Tier 2** on the pressed state. daisyUI's pressed button is `btn-active`, and it matches no ARIA
-attribute at all: `aria-pressed`, which the primitive sets on this very element, appears nowhere
-in daisyUI's stylesheet, not once in a megabyte of it. So the class is emitted from Rust as a
-complete literal.
-
-The state is **lifted** (ADR-0006), the way the toggle group's pressed set is. This component
-seeds a signal from `default_pressed`, always hands the primitive a controlled value, and
-intercepts the change callback, so a controlled caller and an uncontrolled one both work and this
-component is the only writer. Without the lift there would be nothing to emit the class from: the
-primitive keeps its state internally when nobody controls it, and tells the outside about it only
-through the callback and through `aria-pressed`.
+**Tier 1** on the pressed state. daisyUI styles `.btn[aria-pressed="true"]` just like
+`btn-active`. The Primitive sets that attribute on the button, so there is no modifier
+to emit and no reason to lift state (ADR-0006). `pressed`, `default_pressed` and
+`on_pressed_change` go straight to the Primitive. It uses the caller's value when controlled
+and keeps its own value otherwise.
 
 The disabled state is not bridged and does not need to be: the primitive sets the `disabled`
 attribute on the `button`, and daisyUI's rule is `.btn:disabled`. It is a native attribute rather
@@ -44,26 +38,17 @@ emits nothing and renders at the same size as `btn-md`.
 Both enums expose `ALL`, listing every value of the axis. The preview iterates it to render every
 axis value and the browser specs assert computed styles over the same rendered set.
 
-`btn-active` is not an axis. It is what this component emits for the pressed state, and a caller
-who set it themselves would be lying about the state to daisyUI while `aria-pressed` said
-otherwise.
-
 ## Deviations
-
-**A pressed toggle is a coloured button, not a filled one.** daisyUI's `btn-active` is what its
-own documentation calls the "active" look of a button, which is the same paint a button gets while
-the pointer is held down. On an uncoloured toggle that is a grey fill, and on a coloured one it is
-a darker shade of the colour. It is the only pressed look daisyUI has for a button, and it is what
-the toggle group emits too, so the two components read the same way when a caller uses both.
 
 **The toggle takes focus on click.** That is the primitive's, not this component's: Safari and
 Firefox on macOS do not focus a `button` on click, and the primitive sets focus explicitly to
-match what the other primitive libraries do. It matters here because daisyUI's focus ring and its
-`btn-active` fill are then both visible at once on a freshly clicked toggle, which is deliberate:
-the fill says what the state is and the ring says where the keyboard is.
+match what the other primitive libraries do. At rest the pressed fill shows the state.
+During keyboard focus daisyUI's `:focus-visible` paint takes precedence over that fill,
+just as it does with `btn-active`. The focus ring and `aria-pressed` remain available.
 
 ## daisyUI classes deliberately not used
 
+- `btn-active`: forcing the active look would keep the button dark even when released.
 - `swap`, `swap-on`, `swap-off`, `swap-active`, `swap-rotate`, `swap-flip`: daisyUI's other
   answer for a control with two states, which swaps one child for another as the state changes.
   It is not exposed because it is markup rather than paint: it wants a `swap-on` child and a

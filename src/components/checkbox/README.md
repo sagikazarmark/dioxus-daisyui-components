@@ -78,9 +78,10 @@ independent from Commit and does not itself infer touched, blurred, or validatio
 
 ## State bridging
 
-**Tier 1** on the checked state: the primitive sets `aria-checked` to `true`, `false` or
-`mixed`, and daisyUI's rule is `.checkbox:checked, .checkbox[aria-checked=true]`. The ARIA
-attribute daisyUI already matches is exactly there, so there is nothing to bridge.
+**Tier 1** on all three values of `aria-checked`. On the visible button, daisyUI draws
+a tick for `true`, a dash for `mixed` (`CheckboxState::Indeterminate`) and no mark for
+`false`. Both marks are the button's own `::before`. The Primitive keeps the hidden native
+input in sync for form participation; the marks do not depend on that input's pseudo-classes.
 
 **Tier 2** on producer-defined invalidity: when the colour Axis is omitted and Field metadata is
 invalid, the Component emits `checkbox-error`. Passing any colour value explicitly, including
@@ -137,17 +138,6 @@ checkbox's state off a context and renders its children only when checked) and d
 the mark itself, from a `::before` on the checkbox element. Rendering the indicator would put an
 empty `span` inside a small padded box, which is a decorative hazard with no upside. A caller
 who wants a mark of their own uses the primitive directly, where the indicator is still there.
-
-**The indeterminate state has no daisyUI styling.** `CheckboxState::Indeterminate` is accepted
-and passed through, and the primitive announces it correctly as `aria-checked="mixed"`, but
-daisyUI keys its dash on `.checkbox:indeterminate`, a native pseudo-class that only a real
-`input` element can be in. The primitive renders a `button`, so the rule can never match, and
-an indeterminate checkbox renders as an unchecked one. Bridging it would take CSS, which
-ADR-0002 rules out. Recorded as a gap in the PRD rather than worked around.
-
-The primitive itself does keep an `input` in the DOM, mirrored to the checkbox's state so that
-forms submit, but it is `aria-hidden`, visually hidden, and not the element daisyUI's classes
-are on, so its `:indeterminate` state styles nothing.
 
 ## daisyUI classes deliberately not used
 

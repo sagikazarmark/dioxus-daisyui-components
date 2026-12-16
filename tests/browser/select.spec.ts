@@ -298,10 +298,7 @@ test.describe("styling", () => {
   test("the chosen option is marked, and it is the only one that is", async ({
     page,
   }) => {
-    // The other half of the lift (ADR-0006). `.menu` matches no ARIA attribute
-    // at all: not the `aria-selected` the primitive sets on the option, not
-    // anything else, so without the class the chosen row would be identical to
-    // every other one.
+    // The other half of the lift (ADR-0006). `.menu` does not match aria-selected.
     const box = page.locator("#selected .dropdown-content");
     const options = box.getByRole("option");
 

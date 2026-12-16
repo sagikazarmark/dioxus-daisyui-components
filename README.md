@@ -32,10 +32,15 @@ file is the only input it processes. Everything below assumes that file is `tail
 
 ### 1. Load Tailwind and daisyUI
 
+The minimum supported version is **daisyUI 5.8.3**. The Preview pins that version, but installing
+Components or updating the Cargo dependency does not update your CSS. Update your app's plugin
+and rebuild Tailwind: older stylesheets can leave pressed toggles and mixed checkboxes looking
+inactive, and Slider uses the new `--range-radius` property.
+
 Install daisyUI from npm next to your crate:
 
 ```shell
-npm install daisyui@5
+npm install 'daisyui@^5.8.3'
 ```
 
 And write `tailwind.css` at your crate root:
@@ -49,7 +54,7 @@ And write `tailwind.css` at your crate root:
 <summary>Without a package manager</summary>
 
 daisyUI ships a self-contained plugin bundle for exactly this, so a project that will not add
-npm can vendor it instead. Download `daisyui.js` from the [daisyUI release][releases] into your
+npm can vendor it instead. Download `daisyui.js` from [daisyUI 5.8.3 or later in 5.x][releases] into your
 crate (plus `daisyui-theme.js` if you define custom themes) and point `@plugin` at it by
 relative path:
 

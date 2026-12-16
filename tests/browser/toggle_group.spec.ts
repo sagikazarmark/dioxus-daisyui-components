@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { example, expectAxisGrows, expectAxisVaries, openPreview } from "./preview";
+import { computedStyle, example, expectAxisGrows, expectAxisVaries, openPreview } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "toggle_group" });
@@ -43,13 +43,11 @@ test.describe("styling", () => {
     const item = page.locator("#caller-attributes");
     const classes = ((await item.getAttribute("class")) ?? "").split(/\s+/);
 
-    // The component's own, including the class it emits for the pressed state,
-    // and then the caller's, on one element.
     expect(classes).toContain("join-item");
     expect(classes).toContain("btn");
     expect(classes).toContain("btn-primary");
-    expect(classes).toContain("btn-active");
     expect(classes).toContain("rounded-s-none");
+    await expect(item).toHaveAttribute("aria-pressed", "true");
 
     // And the caller's applies, rather than merely surviving the merge, over
     // the radius daisyUI's own join put on the first item of the row, which the
@@ -63,26 +61,33 @@ test.describe("styling", () => {
 });
 
 test.describe("behaviour", () => {
-  test("pressing an item announces it pressed and repaints it", async ({ page }) => {
+  test("multiple items paint independently from aria-pressed", async ({ page }) => {
     const off = item(page, "Off");
     const on = item(page, "On");
 
-    // Tier 2, observed from both ends: the state is in the accessibility tree
-    // because the primitive puts it there, and it is on screen because this
-    // component emits daisyUI's own class for it. daisyUI matches
-    // `aria-pressed` nowhere, so a component that had left the class off would
-    // pass the first assertion and fail the third.
     await expect(off).toHaveAttribute("aria-pressed", "false");
     await expect(on).toHaveAttribute("aria-pressed", "true");
+    const classes = await off.getAttribute("class");
+    expect(await on.getAttribute("class")).toBe(classes);
 
-    const [offPaint, onPaint] = await page
-      .locator("#group-states > *")
-      .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
+    const [offPaint, onPaint] = await computedStyle(
+      page.locator("#group-states > *"),
+      "background-color",
+    );
     expect(onPaint, "a pressed item paints the same as an unpressed one").not.toBe(offPaint);
 
     await off.click();
+    await page.mouse.move(0, 0);
     await expect(off).toHaveAttribute("aria-pressed", "true");
-    expect(((await off.getAttribute("class")) ?? "").split(/\s+/)).toContain("btn-active");
+    await expect(on).toHaveAttribute("aria-pressed", "true");
+    await expect(off).toHaveCSS("background-color", onPaint);
+    expect(await off.getAttribute("class")).toBe(classes);
+
+    await on.press("Space");
+    await expect(on).toHaveAttribute("aria-pressed", "false");
+    await expect(on).toHaveCSS("background-color", offPaint);
+    await expect(off).toHaveAttribute("aria-pressed", "true");
+    await expect(off).toHaveCSS("background-color", onPaint);
   });
 
   test("the group is one tab stop and the arrow keys move inside it", async ({ page }) => {
@@ -136,26 +141,41 @@ test.describe("behaviour", () => {
     );
   });
 
-  test("a group that allows one at a time releases the last", async ({ page }) => {
+  test("an uncontrolled single selection starts from the default set", async ({ page }) => {
+    const week = item(page, "Week");
+    const day = item(page, "Day");
+    await expect(week).toHaveAttribute("aria-pressed", "true");
+    await expect(day).toHaveAttribute("aria-pressed", "false");
+    await day.press("Enter");
+    await expect(week).toHaveAttribute("aria-pressed", "false");
+    await expect(day).toHaveAttribute("aria-pressed", "true");
+    await day.press("Space");
+    await expect(day).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("a controlled group that allows one at a time releases the last", async ({ page }) => {
     const pressed = page.getByTestId("pressed");
     const grid = item(page, "Grid");
     const list = item(page, "List");
 
     await expect(pressed).toHaveText("nothing");
+    const [releasedPaint] = await computedStyle(grid, "background-color");
 
     await grid.click();
+    await page.mouse.move(0, 0);
     await expect(pressed).toHaveText("0");
     await expect(grid).toHaveAttribute("aria-pressed", "true");
+    const [pressedPaint] = await computedStyle(grid, "background-color");
+    expect(pressedPaint).not.toBe(releasedPaint);
 
-    // The state travelled out through the change callback and back in through
-    // the pressed prop, so this says the group is genuinely controlled rather
-    // than keeping a copy of its own, and that the released item lost the
-    // class along with the state.
+    // The caller's set, both announcements and both fills change together.
     await list.click();
+    await page.mouse.move(0, 0);
     await expect(pressed).toHaveText("1");
     await expect(list).toHaveAttribute("aria-pressed", "true");
     await expect(grid).toHaveAttribute("aria-pressed", "false");
-    expect(((await grid.getAttribute("class")) ?? "").split(/\s+/)).not.toContain("btn-active");
+    await expect(grid).toHaveCSS("background-color", releasedPaint);
+    await expect(list).toHaveCSS("background-color", pressedPaint);
   });
 
   test("a disabled item is announced disabled, takes no focus, and does not press", async ({

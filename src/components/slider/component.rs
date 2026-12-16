@@ -243,7 +243,7 @@ fn take_event_listener(attributes: &mut Vec<Attribute>, name: &str) -> Option<Li
 
 /// daisyUI's colour axis for a slider.
 ///
-/// Every value of it sets two custom properties and nothing else:
+/// Each named colour sets `color` and one custom property:
 /// `.range-primary` is `color: var(--color-primary); --range-thumb:
 /// var(--color-primary-content)`, which is what lets the parts this component
 /// draws take their colour from daisyUI rather than from a second mapping of
@@ -339,7 +339,9 @@ impl SliderSize {
 ///
 /// daisyUI's `range` gives this element its height, its width and its corners,
 /// but nothing that positions anything inside it; a native range has no inside.
-/// So the positioning context is emitted here, together with the muting daisyUI
+/// The root lets the focused thumb's outline extend past its edges. A native
+/// range clips its fill shadow here, but our fill is a separate element.
+/// The positioning context is emitted here, together with the muting daisyUI
 /// writes as `.range:disabled`, which cannot fire on an element that is not a
 /// form control.
 ///
@@ -365,7 +367,7 @@ impl SliderAppearance {
     pub const fn class(self) -> &'static str {
         match self {
             Self::Default => {
-                "relative data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-30"
+                "relative has-[:focus-visible]:overflow-visible data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-30"
             }
             Self::None => "",
         }
@@ -380,9 +382,9 @@ impl SliderAppearance {
 /// own `--range-bg` and `--range-thumb-size` rather than naming a colour or a
 /// height of this registry's own.
 ///
-/// The groove is inset by half a thumb at each end, which is where a native
-/// range puts the ends of the thumb's travel, so the fill and the thumb line up
-/// with the value the same way daisyUI's do.
+/// Inset the positioning box by half a thumb at each end for the Primitive's
+/// percentages. Its `::before` paints the full-width groove, with a border
+/// only in forced colours, without changing the thumb's travel.
 #[derive(Copy, Clone, Debug, PartialEq, Default)]
 #[non_exhaustive]
 pub enum SliderTrackAppearance {
@@ -399,9 +401,12 @@ impl SliderTrackAppearance {
     /// Tailwind's scanner can see them.
     pub const fn class(self) -> &'static str {
         match self {
-            Self::Default => {
-                "absolute top-1/2 inset-x-[calc(var(--range-thumb-size)/2)] h-[calc(var(--range-thumb-size)/2)] -translate-y-1/2 rounded-[var(--radius-selector)] border border-current bg-[color:var(--range-bg)]"
-            }
+            Self::Default => concat!(
+                "absolute top-1/2 -translate-y-1/2 inset-x-[calc(var(--range-thumb-size)/2)] ",
+                "h-[calc(var(--range-thumb-size)/2)] before:absolute before:inset-y-0 ",
+                "before:-inset-x-[calc(var(--range-thumb-size)/2)] before:rounded-[var(--radius-selector)] ",
+                "before:bg-[color:var(--range-bg)] forced-colors:before:border",
+            ),
             Self::None => "",
         }
     }
@@ -409,10 +414,11 @@ impl SliderTrackAppearance {
 
 /// Whether [`SliderRange`] emits the utilities that draw the filled part.
 ///
-/// daisyUI fills a native range with an inset box shadow on the thumb, painted
-/// in `--range-progress`, which is `currentColor`. The fill here is
-/// `bg-current`, so it is the same colour by the same route and the colour axis
-/// needs no second mapping (ADR-0016, and ADR-0012 before it).
+/// Match daisyUI's full-height `::-moz-range-progress` (a clipped thumb shadow
+/// in WebKit). With just one thumb following the fill, extend it through the
+/// track's left inset. With two, the Primitive already spans their centres.
+/// In forced colours Chromium maps a `currentColor` background to Canvas,
+/// hiding the groove underneath. Use the system foreground for the fill.
 #[derive(Copy, Clone, Debug, PartialEq, Default)]
 #[non_exhaustive]
 pub enum SliderRangeAppearance {
@@ -429,7 +435,11 @@ impl SliderRangeAppearance {
     /// Tailwind's scanner can see them.
     pub const fn class(self) -> &'static str {
         match self {
-            Self::Default => "absolute inset-y-0 rounded-[var(--radius-selector)] bg-current",
+            Self::Default => concat!(
+                "absolute top-1/2 -translate-y-1/2 h-[var(--range-thumb-size)] ",
+                "bg-[color:var(--range-progress)] opacity-[var(--range-fill)] forced-colors:bg-[color:CanvasText] ",
+                "nth-last-2:-ml-[calc(var(--range-thumb-size)/2)] nth-last-2:rounded-l-[var(--range-radius)]",
+            ),
             Self::None => "",
         }
     }
@@ -439,9 +449,9 @@ impl SliderRangeAppearance {
 ///
 /// daisyUI draws it in `::-webkit-slider-thumb` and `::-moz-range-thumb`
 /// (ADR-0016), sized by `--range-thumb-size`, filled with `--range-thumb` and
-/// bordered by `--range-p` of `currentColor`. Those are the declarations emitted
-/// here, minus the box shadow that draws the fill; that is [`SliderRange`]'s
-/// job, because the primitive gives it an element of its own.
+/// bordered by `--range-p` of `--range-progress`. The radius comes from
+/// `--range-radius`. Only the three depth shadows belong here; [`SliderRange`]
+/// draws the fill.
 ///
 /// The focus ring is daisyUI's `.range:focus-visible`, moved to the element that
 /// actually takes focus: the thumb is a `button`, where a native range is one
@@ -462,9 +472,13 @@ impl SliderThumbAppearance {
     /// Tailwind's scanner can see them.
     pub const fn class(self) -> &'static str {
         match self {
-            Self::Default => {
-                "absolute top-1/2 size-[var(--range-thumb-size)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-selector)] border-[length:var(--range-p)] border-current bg-[color:var(--range-thumb)] focus-visible:outline-2 focus-visible:outline-offset-2"
-            }
+            Self::Default => concat!(
+                "absolute top-1/2 size-[var(--range-thumb-size)] -translate-x-1/2 -translate-y-1/2 ",
+                "rounded-[var(--range-radius)] border-[length:var(--range-p)] border-current ",
+                "text-[color:var(--range-progress)] bg-[color:var(--range-thumb)] ",
+                "shadow-[inset_0_-1px_oklch(0%_0_0_/calc(var(--depth)*0.1)),inset_0_8px_0_-4px_oklch(100%_0_0_/calc(var(--depth)*0.1)),0_1px_color-mix(in_oklab,currentColor_calc(var(--depth)*10%),transparent)] ",
+                "focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2",
+            ),
             Self::None => "",
         }
     }
@@ -783,8 +797,7 @@ pub fn SliderTrack(
 ///
 /// The primitive gives it the inline percentages that span it: from the start to
 /// the value on a one-thumb slider, and between the two thumbs on a range. It is
-/// painted with `bg-current`, which is the colour daisyUI fills a native range
-/// with by the same route.
+/// painted with daisyUI's `--range-progress`, which defaults to `currentColor`.
 #[component]
 pub fn SliderRange(
     /// Whether to emit the utilities that draw the fill.
@@ -808,8 +821,8 @@ pub fn SliderRange(
 /// The handle, drawn with utilities for the reason [`SliderTrack`] records.
 ///
 /// The primitive makes it a `button` with `role="slider"`, which is what carries
-/// the value into the accessibility tree and what the arrow keys, Home and End
-/// act on. daisyUI's focus ring is emitted here rather than on the root, because
+/// the value into the accessibility tree and what the arrow keys act on.
+/// daisyUI's focus ring is emitted here rather than on the root, because
 /// this is the element that takes focus.
 #[component]
 pub fn SliderThumb(

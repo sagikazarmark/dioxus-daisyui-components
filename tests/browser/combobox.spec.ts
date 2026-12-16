@@ -149,9 +149,7 @@ test.describe("styling", () => {
   });
 
   test("the chosen option is marked, and it is the only one that is", async ({ page }) => {
-    // The other half of the lift (ADR-0006). `.menu` matches no ARIA attribute
-    // at all, so without the class the chosen row would be identical to every
-    // other one.
+    // The other half of the lift (ADR-0006). `.menu` does not match aria-selected.
     const box = page.locator("#selected .dropdown-content");
     const options = box.getByRole("option");
 
@@ -238,6 +236,24 @@ test.describe("the highlight", () => {
     await expect(second).toHaveAttribute("data-highlighted", "true");
     const [moved] = await computedStyle(second, "background-color");
     expect(moved, "the highlight did not follow the keyboard").toBe(painted);
+  });
+
+  test("the keyboard highlight preserves the chosen row's colours", async ({ page }) => {
+    const box = page.locator("#selected");
+    const chosen = box.getByRole("option", { selected: true });
+    const [fill] = await computedStyle(chosen, "background-color");
+    const [text] = await computedStyle(chosen, "color");
+    await box.locator(".input").click();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(chosen).toHaveAttribute("data-highlighted", "true");
+    await expect(chosen).toHaveCSS("background-color", fill);
+    await expect(chosen).toHaveCSS("color", text);
+
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(chosen).toHaveCSS("outline-style", "solid");
+    await expect(chosen).not.toHaveCSS("outline-color", "rgba(0, 0, 0, 0)");
+    await expect(chosen).toHaveCSS("outline-offset", "-2px");
   });
 
   test("the highlight can be switched off, and hover still works without it", async ({ page }) => {

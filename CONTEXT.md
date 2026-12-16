@@ -181,7 +181,9 @@ daisyUI actually matches on.
 
 **Tier 1**:
 State bridging that needs no action because daisyUI already matches the ARIA attribute the
-primitive sets.
+Primitive sets. With the Registry's daisyUI 5.8.3 minimum, this includes `aria-pressed` on
+Toggle and each ToggleGroup item, and both `true` and `mixed` on Checkbox's `aria-checked`.
+Where the selector reaches the state directly, there is no reason to lift it for styling.
 
 **Tier 2**:
 State bridging performed by emitting daisyUI's own modifier class from Rust, keeping the class
@@ -207,7 +209,7 @@ it.
 
 **Bridged utility**:
 A Defeatable utility written as a Tailwind variant of the `data-*` attribute a Primitive already
-sets (`data-[selected=true]:ring-2`), used where daisyUI has no class for that state at all. It
+sets (`data-[selected=true]:ring-2`), used where daisyUI has no usable class for that state. It
 is neither Tier: Tier 1 needs a daisyUI rule that matches the attribute, and Tier 2 needs a
 daisyUI class to emit. Nothing is recomputed in Rust and the Primitive stays the only owner of
 the state, which is what tells it apart from Lifted and Mirrored state. It is the registry's
@@ -215,8 +217,8 @@ usual answer wherever daisyUI has no component at all: every state a calendar da
 row or a date segment is painted from is one of these. Two shapes are worth naming apart: the
 menubar trigger's open ring, written as a variant of an attribute the Primitive sets on the
 element *above* it, since that is where the state is reported; and the combobox option's
-highlight, whose variant emits a daisyUI *class* rather than a Tailwind utility, because daisyUI
-has the class for that state and simply no selector that reaches it (ADR-0021).
+highlight, which uses the Primitive's `data-highlighted` because focus stays in the field
+and daisyUI's `menu-focus` no longer generates a variant (ADR-0021, ADR-0036).
 
 **Recomposed default**:
 A Component part that renders what the Primitive's own collapsed part renders, put together

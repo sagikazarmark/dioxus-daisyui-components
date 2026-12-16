@@ -53,11 +53,10 @@ naming.
 
 **Tier 1** on the active tab, and nothing to emit at all.
 
-daisyUI's rule is `.tab:is(.tab-active, [aria-selected=true], [aria-current=true],
-[aria-current=page])` and the primitive sets `aria-selected` on the trigger it renders. The
-attribute daisyUI already matches is exactly there, so no modifier class is emitted for the
-active tab and no state is lifted; the active tab and the inactive ones carry byte-identical
-class attributes.
+daisyUI matches `.tab[aria-selected=true]` directly. The Primitive sets `aria-selected` on
+the trigger it renders, so no modifier class is emitted and no state is lifted; the active
+tab and the inactive ones carry byte-identical class attributes. daisyUI also treats a
+nonempty `aria-current` other than `false` as active.
 
 The disabled state needs no bridging either, though it is not Tier 1: that tier is about ARIA
 attributes, and this is a native one. The primitive sets `disabled` on the `button` it renders,

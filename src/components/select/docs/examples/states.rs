@@ -8,7 +8,7 @@ use crate::examples::select::options::Options;
 ///
 /// The disabled one needs no class of its own: the primitive puts the attribute
 /// on the trigger and daisyUI's `.select` matches it. The chosen row does need
-/// one: `.menu` matches no ARIA attribute at all, so `menu-active` is the only
+/// one: `.menu` does not match `aria-selected`, so `menu-active` is the only
 /// thing telling it from the rest, and it is emitted from the value this
 /// component lifted (ADR-0006).
 ///

@@ -95,9 +95,13 @@ invalid, the Component emits `range-error`. Passing any colour value explicitly,
 What this component does instead is split daisyUI's own class, and ADR-0016 records the split in
 full: `range` and both axes stay on the root, which is the element that is the control, while the
 groove, the fill and the handle are drawn by the parts with utilities that read daisyUI's own
-custom properties. `--range-thumb-size`, `--range-bg`, `--range-thumb`, `--range-p` and
-`currentColor` are all published by the class on the root and inherit down, so the parts take
-their colour and their size from daisyUI rather than from a second mapping of this registry's own.
+custom properties. With daisyUI 5.8.3 the handle uses `--range-radius`, `--range-thumb-size`,
+`--range-thumb` and `--range-p` for its corners, size, background and border width. The border
+and fill use `--range-progress` (normally `currentColor`). The fill is a full thumb high and
+uses `--range-fill` for opacity, like Firefox's native progress part. The half-height groove
+uses `--range-bg` and `--radius-selector`, with a border only in forced colours. In that mode
+the fill uses the system foreground (`CanvasText`) so it cannot hide the groove under a
+canvas-coloured rectangle.
 
 The disabled state is the one thing that comes close to bridging, and it is a **Bridged utility**:
 daisyUI writes the state as `.range:disabled`, which cannot fire on an element that is not a form
@@ -172,14 +176,16 @@ it, so it could not carry two thumbs, could not report which one is being dragge
 give the handle a `role="slider"` of its own to be named and moved by the keyboard. ADR-0016 is
 the decision that follows.
 
-**The groove is inset by half a handle at each end.** That is where a native range ends the
-thumb's travel, and the primitive's percentages are raw, so the inset is put back here, and the
-fill and the handle line up with the value the way daisyUI's do. Without it a handle at either
-end would be cut in half, since `.range` sets `overflow: hidden`.
+**The track's positioning box is inset by half a handle at each end.** This keeps the Primitive's
+percentage positions inside the root. The track's `::before` paints the groove across the full
+width. Put the fill first, followed by the handle or handles: with one handle the fill extends
+back to the left edge, and with two it runs between their centres. The default root lets the
+focused handle's outline extend beyond the box so `.range` does not clip the ring. A caller
+replacing the root appearance must also allow for that outline.
 
 **There is no vertical slider in daisyUI's sense.** `range-vertical` turns a native input by its
-writing mode and re-points the box shadow that draws the fill, and neither reaches an element the
-primitive's `horizontal` prop is passed through, so the *behaviour* (which
+writing mode and re-points the box shadow that draws the fill. Neither styles the Primitive's
+parts. The Primitive's `horizontal` prop is passed through, so the *behaviour* (which
 arrow keys move the value, which axis a drag follows) is available; the look is not. A vertical
 slider means switching the part axes off and writing the box. This is the same trade the tabs
 component records for its own orientation.

@@ -66,18 +66,19 @@ utility that fires exactly when it is not inside the box: `[:not(.dropdown-conte
   component seeds a signal from `default_open`, always hands the primitive a controlled value and
   intercepts the callback.
 - The chosen option is **lifted** for the same shape of reason: daisyUI marks the chosen row of a
-  menu with `menu-active`, and `.menu` matches no ARIA attribute at all: not `aria-selected`,
-  which the primitive does set on the option, not anything else. The primitive's context is
+  menu with `menu-active`. It also matches `aria-current`, but not `aria-selected`,
+  which the Primitive sets on the option. The Primitive's context is
   private, so an option cannot read the value from it; `Combobox` provides it alongside and
   `ComboboxOption` compares its own value against it.
 - The disabled option is Tier 2 as well, on the wrapper: daisyUI mutes a disabled row through
   `.menu-disabled` on the list item, and the primitive reports the state as `aria-disabled` and
   `data-disabled`.
 
-**The highlighted option is neither tier.** It is a **Bridged utility**,
-`data-[highlighted=true]:menu-focus`, and ADR-0021 records why: focus stays in the field while the
-list is walked, so daisyUI's own `:focus-visible` rule (the one that gives the select its
-highlight for free) never matches here.
+**The highlighted option is neither tier.** Focus stays in the field while the list is
+walked, so `:focus-visible` never matches the option (ADR-0021). Since daisyUI 5.8.3,
+`menu-focus` no longer generates a Tailwind variant. **Bridged utilities** on
+`data-highlighted` reproduce its colours except on the chosen row, where `menu-active`
+already paints the selection. Forced colours get an inset outline (ADR-0036).
 
 **The query is not bridged and not lifted.** No class depends on what has been typed, so the query
 is passed straight through to the primitive, which stays its only owner.

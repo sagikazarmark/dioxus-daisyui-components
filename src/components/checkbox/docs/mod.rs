@@ -11,7 +11,7 @@ dioxus_registry_preview::component! {
             description: "Every value of the size axis, smallest to largest.",
         },
         states {
-            description: "Checked, unchecked and disabled, none of which emits a class, plus one checkbox this page controls.",
+            description: "Unchecked, checked, indeterminate and disabled, plus one checkbox this page controls.",
         },
         field {
             title: "Checkbox Field",

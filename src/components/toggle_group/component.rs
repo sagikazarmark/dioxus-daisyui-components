@@ -93,26 +93,10 @@ impl ToggleItemSize {
     }
 }
 
-/// Which items are pressed, as [`ToggleGroup`] holds it for the items to read.
-///
-/// This is the second half of the lift ADR-0006 describes. daisyUI marks a
-/// pressed button with `btn-active` and matches no ARIA attribute at all: the
-/// `aria-pressed` the primitive sets on every item appears nowhere in its
-/// stylesheet, so a pressed item would otherwise render identically to every
-/// other one. The primitive's own context is private, so an item cannot read
-/// the set from it; the group provides this alongside and each item looks
-/// itself up by index.
-#[derive(Copy, Clone)]
-struct Pressed {
-    indices: Memo<HashSet<usize>>,
-}
-
 /// A group of toggle buttons, carrying daisyUI's `join` classes.
 ///
-/// The pressed set is **lifted** (ADR-0006): the group seeds a signal from
-/// `default_pressed`, always hands the primitive a controlled set, and
-/// intercepts the change callback, which leaves a controlled caller and an
-/// uncontrolled one both working, and this component the only writer.
+/// The Primitive manages the pressed set and exposes each item's membership
+/// through `aria-pressed`. daisyUI reads that attribute directly (Tier 1).
 ///
 /// The orientation class is emitted for both values rather than only for the
 /// one that departs from daisyUI's default, following ADR-0008. Here it does
@@ -160,21 +144,6 @@ pub fn ToggleGroup(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
-    let mut uncontrolled = use_signal(|| default_pressed.clone());
-
-    // Read eagerly rather than only when the other is absent, so that this
-    // component subscribes to whichever of them is driving and re-renders,
-    // which is what puts the modifier class on an item and takes it off again.
-    let current = use_memo(move || match pressed() {
-        Some(pressed) => pressed,
-        None => uncontrolled(),
-    });
-    use_context_provider(|| Pressed { indices: current });
-    let controlled = use_memo(move || Some(current()));
-
-    // Tier 2 on the layout rather than on state: daisyUI's own orientation
-    // class, emitted from Rust as a complete literal so that Tailwind's scanner
-    // sees it too.
     let orientation = if horizontal() {
         "join-horizontal"
     } else {
@@ -188,11 +157,9 @@ pub fn ToggleGroup(
 
     rsx! {
         toggle_group::ToggleGroup {
-            pressed: controlled,
-            on_pressed_change: move |pressed: HashSet<usize>| {
-                uncontrolled.set(pressed.clone());
-                on_pressed_change.call(pressed);
-            },
+            pressed,
+            default_pressed,
+            on_pressed_change,
             allow_multiple_pressed,
             disabled,
             horizontal,
@@ -206,11 +173,7 @@ pub fn ToggleGroup(
 /// One button of a toggle group, carrying daisyUI's `join-item` and `btn`
 /// classes.
 ///
-/// The pressed state is bridged here at **Tier 2**, from the set [`ToggleGroup`]
-/// lifted: daisyUI's pressed button is `btn-active`, and `aria-pressed` (which
-/// the primitive does set, on this very element) appears nowhere in daisyUI's
-/// stylesheet. So the class is emitted from Rust and the state is read from the
-/// group's context by index.
+/// Pressed state is **Tier 1**: the Primitive sets `aria-pressed` on this button.
 ///
 /// The disabled state needs no such thing: the primitive sets the `disabled`
 /// attribute on the `button` and daisyUI's rule is `.btn:disabled`.
@@ -236,19 +199,11 @@ pub fn ToggleItem(
     attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
-    let pressed = use_context::<Pressed>();
-
     let color = color.class();
     let size = size.class();
-    // Tier 2, and the whole reason the set is lifted.
-    let state = if pressed.indices.read().contains(&index()) {
-        "btn-active"
-    } else {
-        ""
-    };
 
     let base = attributes!(button {
-        class: "join-item btn {color} {size} {state}",
+        class: "join-item btn {color} {size}",
     });
     let merged = merge_attributes(vec![base, attributes]);
 

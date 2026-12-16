@@ -71,7 +71,8 @@ including `OtpColor::Default`, wins over metadata. The Registry does not compute
 There is no Primitive state to bridge. Typing, Backspace, paste, selection, autofill, constraint
 validation, disabled behaviour, and form participation all belong to the one native input. daisyUI
 uses that input's `:focus` and `:valid` state, plus the label's `:focus-within` state, to paint the
-sibling spans. Explicit or metadata-derived disabled state reaches the native input directly.
+sibling spans. In daisyUI 5.8.3 the label's `:has(> input:disabled)` selector also mutes
+the boxes and changes the cursor when an explicit prop or Field metadata disables the input.
 
 No Registry-owned advance, retreat, paste distribution, or focus behavior is needed: the visual
 boxes are not separate controls. The complete code is edited in one input and daisyUI projects its
@@ -95,7 +96,7 @@ installs the matching Field parts required by `OtpField`.
 ## Deviations
 
 **No Primitive.** This is a Native control under ADR-0019. The issue that introduced it described
-one input per box, but daisyUI 5.7.17's actual selectors require presentational spans followed by a
+one input per box, but daisyUI's selectors require presentational spans followed by a
 single input. Following that markup both lets daisyUI paint the boxes and leaves all editing
 behaviour with the browser, so the Registry does not establish an exception for writing behaviour.
 
