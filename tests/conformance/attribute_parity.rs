@@ -11,8 +11,10 @@ use dioxus_daisyui_components::components::{
     native_select::{NativeSelect, NativeSelectOption},
     otp::Otp,
     radio_group::{RadioGroup, RadioItem},
+    rating::{Rating, RatingOption},
     select::{Select, SelectTrigger, SelectValue},
     slider::Slider,
+    swap::SwapInput,
     switch::Switch,
     textarea::Textarea,
 };
@@ -129,6 +131,31 @@ fn radio_group(phase: Phase) -> Element {
             disabled: phase.explicit_flag(),
             aria_label: "Attribute parity radio group",
             RadioItem { value: "option".to_owned(), index: 0usize, aria_label: "Option" }
+        }
+    }
+}
+
+fn rating(phase: Phase) -> Element {
+    rsx! {
+        Rating {
+            attributes: phase.explicit_id_attributes(),
+            name: phase.name(),
+            required: phase.explicit_flag(),
+            disabled: phase.explicit_flag(),
+            aria_label: "Attribute parity rating",
+            options: vec![RatingOption::new("1", "One star")],
+        }
+    }
+}
+
+fn swap_input(phase: Phase) -> Element {
+    rsx! {
+        SwapInput {
+            attributes: phase.explicit_id_attributes(),
+            name: phase.name(),
+            required: phase.explicit_flag(),
+            disabled: phase.explicit_flag(),
+            aria_label: "Attribute parity swap",
         }
     }
 }
@@ -317,6 +344,22 @@ impl Surface {
 // them per control keeps normalization explicit while ADR-0007 leaves their
 // ordinary Component behavior to the Preview.
 const CONTROLS: &[ControlSpec] = &[
+    ControlSpec {
+        name: "rating",
+        control: rating,
+        listener: "focusout",
+        surface: Surface::AriaWidget,
+        structural_attributes: &["aria-label", "class", "data-rating-group", "role"],
+        explicit_false_attributes: &[],
+    },
+    ControlSpec {
+        name: "swap_input",
+        control: swap_input,
+        listener: "change",
+        surface: Surface::Native,
+        structural_attributes: &["aria-label", "checked", "data-swap-input", "type", "value"],
+        explicit_false_attributes: &[],
+    },
     ControlSpec {
         name: "checkbox",
         control: checkbox,
