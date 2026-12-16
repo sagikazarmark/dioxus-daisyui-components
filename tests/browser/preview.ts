@@ -11,6 +11,13 @@ import {
 
 export { computedStyle, example, themes };
 
+/** macOS WebKit uses Option-Tab to visit links and buttons as well as text fields. */
+export function tabKey(page: Page): string {
+  return process.platform === "darwin" && page.context().browser()?.browserType().name() === "webkit"
+    ? "Alt+Tab"
+    : "Tab";
+}
+
 /** One address in the preview: a component page, under a theme. */
 export type Address = {
   component?: string;

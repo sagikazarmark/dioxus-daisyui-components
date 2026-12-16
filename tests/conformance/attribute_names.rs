@@ -20,6 +20,7 @@ use dioxus_daisyui_components::components::{
     menubar::MenubarTrigger,
     native_select::{NativeSelect, NativeSelectField, NativeSelectOption},
     navbar::NavbarTrigger,
+    pagination::PaginationButton,
     popover::PopoverTrigger,
     slider::SliderThumb,
     tabs::TabTrigger,
@@ -71,6 +72,7 @@ fn every_colliding_attribute_compiles() -> Element {
         DropdownMenuTrigger { autofocus: true }
         MenubarTrigger { autofocus: true }
         NavbarTrigger { autofocus: true }
+        PaginationButton { autofocus: true }
         PopoverTrigger { autofocus: true }
         SliderThumb { autofocus: true }
         TabTrigger { value: "tab", index: 0usize, autofocus: true }

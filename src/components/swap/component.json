@@ -1,0 +1,18 @@
+{
+  "name": "swap",
+  "description": "Swap two faces with a native checkbox or an external active state.",
+  "exclude": ["component.json", "README.md", "docs"],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/DioxusLabs/components",
+      "rev": "8db95e8d6e024f3181547100ba74724db0793780",
+      "default_features": false,
+      "features": ["router"]
+    },
+    {
+      "name": "dioxus-field",
+      "version": "0.9.0"
+    }
+  ]
+}
