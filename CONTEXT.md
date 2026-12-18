@@ -130,10 +130,10 @@ beside the listbox.
 _Avoid_: raw component, unwrapped component
 
 **Presentational component**:
-A Component that wraps no Primitive because it has no behaviour at all: no state, focus,
-keyboard interaction or ARIA wiring. Its Compound parts follow daisyUI's documented markup rather
-than a Primitive's composition. This is distinct from a Native control, where the browser supplies
-behaviour. See ADR-0023.
+A Component whose Compound parts follow daisyUI's markup and own no interaction logic or state.
+The browser and daisyUI can still respond to focus, scrolling, resizing or hover; unlike a
+Native control, the Component does not depend on a form control's native state. See ADR-0023
+and ADR-0037.
 _Avoid_: primitive-free component, CSS-only component
 
 **Add-on**:

@@ -3,7 +3,10 @@ import { expect, test } from "@playwright/test";
 
 import { openPreview } from "./preview";
 
-for (const component of ["link", "join", "mask", "menu", "pagination", "rating", "swap"]) {
+for (const component of [
+  "aura", "carousel", "diff", "dock", "footer", "hero", "hover_3d", "hover_gallery",
+  "join", "link", "mask", "menu", "pagination", "rating", "stack", "swap", "text_rotate",
+]) {
   test(`${component} examples pass axe`, async ({ page }) => {
     await openPreview(page, { component }, "running");
     const results = await new AxeBuilder({ page }).include("[data-example-content]").analyze();

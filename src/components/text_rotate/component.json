@@ -1,0 +1,14 @@
+{
+  "name": "text_rotate",
+  "description": "Inline text that cycles through up to six entries and pauses on hover.",
+  "exclude": ["component.json", "README.md", "docs"],
+  "cargoDependencies": [
+    {
+      "name": "dioxus-primitives",
+      "git": "https://github.com/DioxusLabs/components",
+      "rev": "8db95e8d6e024f3181547100ba74724db0793780",
+      "default_features": false,
+      "features": ["router"]
+    }
+  ]
+}
