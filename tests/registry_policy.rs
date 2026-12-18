@@ -159,6 +159,7 @@ fn field_aware_components_declare_the_field_dependency_identically() {
         "src/components/checkbox",
         "src/components/combobox",
         "src/components/field",
+        "src/components/filter",
         "src/components/native_select",
         "src/components/otp",
         "src/components/radio_group",

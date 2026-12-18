@@ -7,6 +7,7 @@ use dioxus_daisyui_components::components::{
     checkbox::Checkbox,
     combobox::{Combobox, ComboboxInput, ComboboxList, ComboboxOption},
     field::{Field, FieldDescription, FieldError},
+    filter::{Filter, FilterOption},
     input::Input,
     native_select::{NativeSelect, NativeSelectOption},
     otp::Otp,
@@ -131,6 +132,20 @@ fn radio_group(phase: Phase) -> Element {
             disabled: phase.explicit_flag(),
             aria_label: "Attribute parity radio group",
             RadioItem { value: "option".to_owned(), index: 0usize, aria_label: "Option" }
+        }
+    }
+}
+
+fn filter(phase: Phase) -> Element {
+    rsx! {
+        Filter {
+            attributes: phase.explicit_id_attributes(),
+            name: phase.name(),
+            required: phase.explicit_flag(),
+            disabled: phase.explicit_flag(),
+            aria_label: "Attribute parity filter",
+            reset_label: "Clear",
+            options: vec![FilterOption::new("one", "One")],
         }
     }
 }
@@ -344,6 +359,14 @@ impl Surface {
 // them per control keeps normalization explicit while ADR-0007 leaves their
 // ordinary Component behavior to the Preview.
 const CONTROLS: &[ControlSpec] = &[
+    ControlSpec {
+        name: "filter",
+        control: filter,
+        listener: "focusout",
+        surface: Surface::AriaWidget,
+        structural_attributes: &["aria-label", "class", "data-filter-group", "role"],
+        explicit_false_attributes: &[],
+    },
     ControlSpec {
         name: "rating",
         control: rating,

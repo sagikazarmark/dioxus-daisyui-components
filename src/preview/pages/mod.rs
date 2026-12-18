@@ -17,6 +17,7 @@ pub enum ComponentGroup {
     Navigation,
     Overlays,
     DataDisplay,
+    Mockups,
 }
 
 impl ComponentGroup {
@@ -27,6 +28,7 @@ impl ComponentGroup {
         Self::Navigation,
         Self::Overlays,
         Self::DataDisplay,
+        Self::Mockups,
     ];
 
     /// The heading the navigation writes above the group.
@@ -37,6 +39,7 @@ impl ComponentGroup {
             Self::Navigation => "Navigation",
             Self::Overlays => "Overlays",
             Self::DataDisplay => "Data display",
+            Self::Mockups => "Mockups",
         }
     }
 
@@ -48,6 +51,7 @@ impl ComponentGroup {
             Self::Navigation => "navigation",
             Self::Overlays => "overlays",
             Self::DataDisplay => "data-display",
+            Self::Mockups => "mockups",
         }
     }
 }
@@ -116,6 +120,7 @@ dioxus_registry_preview::component_pages! {
         "navigation" => ComponentGroup::Navigation,
         "overlays" => ComponentGroup::Overlays,
         "data-display" => ComponentGroup::DataDisplay,
+        "mockups" => ComponentGroup::Mockups,
     },
     default: button,
     catalog: PageDescriptor {

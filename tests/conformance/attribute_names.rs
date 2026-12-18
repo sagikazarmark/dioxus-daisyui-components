@@ -17,7 +17,9 @@ use dioxus_daisyui_components::components::{
     dock::DockButton,
     drawer::DrawerTrigger,
     dropdown_menu::DropdownMenuTrigger,
+    fab::FabTrigger,
     input::{Input, InputField},
+    megamenu::MegamenuTrigger,
     menubar::MenubarTrigger,
     native_select::{NativeSelect, NativeSelectField, NativeSelectOption},
     navbar::NavbarTrigger,
@@ -71,6 +73,8 @@ fn every_colliding_attribute_compiles() -> Element {
         CollapsibleTrigger { autofocus: true }
         DrawerTrigger { autofocus: true }
         DropdownMenuTrigger { autofocus: true }
+        FabTrigger { autofocus: true }
+        MegamenuTrigger { target_id: "products", autofocus: true }
         MenubarTrigger { autofocus: true }
         NavbarTrigger { autofocus: true }
         DockButton { autofocus: true }
