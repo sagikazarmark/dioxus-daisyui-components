@@ -16,7 +16,13 @@ pub fn Diff(
     rsx! {
         figure { ..merged,
             {children}
-            div { class: "diff-resizer", aria_hidden: "true" }
+            // Linux WebKit derives the native resize corner from a scrollbar.
+            // Give the invisible handle a gutter on hover, as wide as its
+            // clipped hit area. Inherited scrollbar-color suppresses WebKit sizing.
+            div {
+                class: "diff-resizer hover:overflow-y-scroll [scrollbar-color:auto] [&::-webkit-scrollbar]:w-3",
+                aria_hidden: "true",
+            }
         }
     }
 }

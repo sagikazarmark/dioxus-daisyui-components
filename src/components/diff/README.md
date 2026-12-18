@@ -28,8 +28,11 @@ None. The browser owns the split; dimensions and aspect ratio are caller classes
 
 ## Deviations
 
-The invariant empty `diff-resizer` is appended internally. The first item is
-a focusable group; neither item assumes an image role. Native image alternatives
+The invariant empty `diff-resizer` is appended internally. On hover its
+invisible scrollbar reserves a native resize corner in Linux WebKit. The
+gutter matches daisyUI's clipped handle; the visible divider stays on the
+second item. The first item is a focusable group; neither item assumes an
+image role. Native image alternatives
 and real text remain available without repeating the content in wrapper labels.
 
 ## daisyUI classes deliberately not used
