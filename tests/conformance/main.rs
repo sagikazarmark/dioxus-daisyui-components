@@ -4,6 +4,7 @@ mod attribute_names;
 mod attribute_parity;
 mod checkbox;
 mod combobox;
+mod filter;
 mod input;
 mod native_select;
 mod otp;

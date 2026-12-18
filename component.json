@@ -27,9 +27,11 @@
     "src/components/drag_and_drop_list",
     "src/components/drawer",
     "src/components/dropdown_menu",
+    "src/components/fab",
     "src/components/field",
     "src/components/fieldset",
     "src/components/file_input",
+    "src/components/filter",
     "src/components/footer",
     "src/components/hero",
     "src/components/hover_3d",
@@ -44,8 +46,13 @@
     "src/components/list",
     "src/components/loading",
     "src/components/mask",
+    "src/components/megamenu",
     "src/components/menu",
     "src/components/menubar",
+    "src/components/mockup_browser",
+    "src/components/mockup_code",
+    "src/components/mockup_phone",
+    "src/components/mockup_window",
     "src/components/native_select",
     "src/components/navbar",
     "src/components/otp",
@@ -80,6 +87,7 @@
     "src/components/toggle",
     "src/components/toggle_group",
     "src/components/toolbar",
-    "src/components/tooltip"
+    "src/components/tooltip",
+    "src/components/validator"
   ]
 }
