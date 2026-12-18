@@ -14,6 +14,7 @@ use dioxus_daisyui_components::components::{
     avatar::AvatarImage,
     button::Button,
     collapsible::CollapsibleTrigger,
+    dock::DockButton,
     drawer::DrawerTrigger,
     dropdown_menu::DropdownMenuTrigger,
     input::{Input, InputField},
@@ -72,6 +73,7 @@ fn every_colliding_attribute_compiles() -> Element {
         DropdownMenuTrigger { autofocus: true }
         MenubarTrigger { autofocus: true }
         NavbarTrigger { autofocus: true }
+        DockButton { autofocus: true }
         PaginationButton { autofocus: true }
         PopoverTrigger { autofocus: true }
         SliderThumb { autofocus: true }
