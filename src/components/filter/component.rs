@@ -45,7 +45,7 @@ impl FilterOption {
 /// A named group of native radios. Supply `aria_label` or `aria_labelledby`.
 #[component]
 pub fn Filter(
-    /// Choices in native keyboard order.
+    /// Choices in native keyboard order. A required group needs at least one.
     options: Vec<FilterOption>,
     /// Accessible name of the clear control.
     reset_label: String,
@@ -100,6 +100,10 @@ pub fn Filter(
     );
     let disabled = disabled.unwrap_or_else(|| meta.disabled());
     let required = required.unwrap_or_else(|| meta.required());
+    assert!(
+        !required || !options.is_empty(),
+        "A required Filter needs at least one option"
+    );
     let base = attributes!(div {
         class: "filter",
         role: "radiogroup"
@@ -154,7 +158,7 @@ pub fn Filter(
     let generation = use_hook(|| Rc::new(Cell::new(0_u64)));
     let entering = generation.clone();
     // A native reset fires no change. Distinguish activation from form.reset().
-    let activated = use_hook(|| Rc::new(Cell::new(false)));
+    let activated = use_hook(|| Rc::new(Cell::new(None::<MouseEvent>)));
     let clicked = activated.clone();
     let group = rsx! {
         div {
@@ -179,7 +183,17 @@ pub fn Filter(
                     value: "×",
                     aria_label: reset_label,
                     disabled,
-                    onclick: move |_| clicked.set(true),
+                    onclick: move |event| {
+                        clicked.set(Some(event));
+                        // The click's default action dispatches reset in this task.
+                        // A cancelled click has no reset to consume the activation.
+                        let clicked = clicked.clone();
+                        spawn(async move {
+                            let mut next = document::eval("setTimeout(() => dioxus.send(true), 0);");
+                            let _: Result<bool, _> = next.recv().await;
+                            clicked.take();
+                        });
+                    },
                 }
             } else if required {
                 // A checked empty radio would satisfy HTML required.
@@ -236,7 +250,7 @@ pub fn Filter(
     rsx! {
         form {
             onreset: move |event| {
-                let user = activated.replace(false);
+                let user = activated.take().is_some_and(|click| click.default_action_enabled());
                 if disabled || selected.is_empty() {
                     event.prevent_default();
                     return;

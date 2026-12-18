@@ -62,6 +62,8 @@ test("descendant constraints and explicit ARIA invalidity both reach the styled 
   await openPreview(page, { component: "validator" });
   const quantity = page.getByRole("spinbutton");
   const hint = page.locator("#copies-hint");
+  await expect(quantity).toHaveAccessibleDescription("Choose between 1 and 10 copies.");
+  await expect(quantity.locator("..")).toHaveClass(/\bvalidator\b/);
   await enter(quantity, "11");
   await expect(hint).toBeVisible();
   await enter(quantity, "4");

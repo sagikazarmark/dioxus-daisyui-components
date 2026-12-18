@@ -11,6 +11,11 @@ parent: `~` matches every later sibling, not just the next one. Associate
 the hint's id with `aria_describedby`. Keep essential instructions in the
 label or a permanent description as well; this hint is not a live region.
 
+For a bare `Input`, use `class: VALIDATOR`. With a `prefix` or `suffix`,
+the outer `span.input` is both the styled box and the hint's sibling. Use
+`wrapper_attributes: attributes!(span { class: VALIDATOR })` instead.
+Keep `aria_describedby` on the native input in both cases.
+
 ## State bridging
 
 There is no state to bridge because the component has no state; neither Tier applies.

@@ -9,7 +9,9 @@ A native radio group that narrows to the chosen option until cleared.
 `aria_labelledby` and the reset with `reset_label`. Each `FilterOption`
 has a distinct nonempty form value and an accessible name that daisyUI
 also paints on the button. Use its `class` and `disabled` methods for
-individual choices. Group attributes and classes reach the `div`.
+individual choices. Group attributes and classes reach the `div`. Optional
+groups can be empty. A required group rejects an empty list because there
+would be no native radio to enforce the constraint.
 
 The empty string means **no selection**. No radio is then checked and the
 group contributes no form entry. Give groups distinct submission names;

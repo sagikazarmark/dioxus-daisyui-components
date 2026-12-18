@@ -62,16 +62,20 @@ pub fn FabTrigger(
     children: Element,
 ) -> Element {
     // Explicit tabindex also makes pointer clicks focus the button in WebKit.
-    let base = attributes!(button { type: "button", tabindex: 0, class: "btn btn-circle" });
+    let base =
+        attributes!(button { type: "button", tabindex: 0, class: "btn btn-circle peer/fab" });
     let merged = merge_attributes(vec![base, attributes]);
+    // daisyUI fades the focused trigger itself. Mirror its keyboard outline
+    // on the visible replacement until focus moves to an action.
+    let focus = "peer-focus-visible/fab:outline-2 peer-focus-visible/fab:outline-offset-2";
     rsx! {
         button { ..merged, {children} }
         match replacement {
             Some(FabReplacement::Close(content)) => rsx! {
-                div { class: "fab-close", aria_hidden: "true", {content} }
+                div { class: "fab-close {focus}", aria_hidden: "true", {content} }
             },
             Some(FabReplacement::MainAction(content)) => rsx! {
-                div { class: "fab-main-action", {content} }
+                div { class: "fab-main-action {focus}", {content} }
             },
             None => rsx! {},
         }

@@ -35,9 +35,9 @@ in tested WebKit. Opening is by focus, not a toggle on activation.
 
 `FabReplacement` puts either a `Close` decoration or a `MainAction` wrapper
 second. Close is a pointer target to shed focus; supply only noninteractive
-content. Keyboard users Tab out. With either replacement daisyUI makes the
-focused trigger transparent, so prefer the simple dial for a visible focus
-ring throughout. Fixed positioning is unchanged; Preview frames use a transform.
+content. Keyboard users Tab out. Both replacements show the keyboard focus
+outline while daisyUI makes the focused trigger transparent. Fixed positioning
+is unchanged; Preview frames use a transform.
 
 ## daisyUI classes deliberately not used
 

@@ -4,8 +4,75 @@ use dioxus_daisyui_components::components::{
     filter::{Filter, FilterOption},
 };
 use dioxus_field::{ChangeOrigin, testing::ChangeOriginProbe};
+use dioxus_html::SerializedMouseData;
 
 use crate::harness::*;
+
+#[test]
+fn only_optional_filters_can_render_without_choices() {
+    fn empty(required: bool) -> Element {
+        rsx! { Filter { required, options: vec![], reset_label: "Clear", aria_label: "Empty" } }
+    }
+
+    // Dioxus catches a rejected Component's panic instead of mounting the group.
+    for required in [false, true] {
+        let edits = VirtualDom::new_with_props(empty, required)
+            .rebuild_to_vec()
+            .edits;
+        let mounted = edits.iter().any(|edit| {
+            matches!(
+                edit,
+                dioxus_core::Mutation::SetAttribute {
+                    name: "data-filter-group",
+                    ..
+                }
+            )
+        });
+        assert_eq!(mounted, !required);
+    }
+}
+
+#[test]
+fn a_bubbling_click_cancellation_preserves_programmatic_reset_origin() {
+    fn app(harness: InteractionHarness<String>) -> Element {
+        let value = use_signal(|| "lake".to_owned());
+        rsx! {
+            div { onclick: move |event| event.prevent_default(),
+                Filter {
+                    standalone_form: true,
+                    binding: harness.binding(value.into()),
+                    reset_label: "Clear",
+                    options: vec![FilterOption::new("lake", "Lake")],
+                }
+            }
+        }
+    }
+
+    let harness = InteractionHarness::new();
+    let (button, mut dom) = InteractionDom::mount_with_edits(
+        VirtualDom::new_with_props(app, harness.clone()),
+        "reset",
+        |edits| {
+            edits.iter().find_map(|edit| match edit {
+                dioxus_core::Mutation::NewEventListener { name, id } if name == "click" => {
+                    let mut attributes = ControlAttributes::default();
+                    attributes.apply(edits, *id);
+                    (attributes.get("aria-label") == Some("Clear")).then_some(*id)
+                }
+                _ => None,
+            })
+        },
+    );
+    let form = dom.control;
+    dom.control = button.expect("reset input");
+    dom.dispatch("click", SerializedMouseData::default());
+    // No timer or render between the cancelled activation and form.reset().
+    dom.control = form;
+    dispatch_input_event(&dom, "reset", "");
+    harness
+        .changes
+        .assert_writes(&[(String::new(), ChangeOrigin::Programmatic)]);
+}
 
 fn interaction(harness: InteractionHarness<String>) -> Element {
     let selection = use_signal(String::new);

@@ -2,8 +2,11 @@
 
 ADR-0028 excludes daisyUI's validation classes from Field integration. That
 boundary still applies. Separately, a caller relying on HTML constraint
-validation can install `validator`, put `VALIDATOR` on the existing control
-through `class`, and follow it with `ValidatorHint`. This narrows ADR-0028's
+validation can install `validator`, put `VALIDATOR` on the styled box,
+and follow it with `ValidatorHint`. A bare `Input` takes `class: VALIDATOR`;
+with a `prefix` or `suffix`, use `wrapper_attributes: attributes!(span {
+class: VALIDATOR })` on the wrapper (ADR-0031). Keep `aria_describedby`
+on the native input in either case. This narrows ADR-0028's
 Registry-wide exclusion to the Field convention and control defaults.
 
 The styled element matters. daisyUI sets `--input-color` on the element

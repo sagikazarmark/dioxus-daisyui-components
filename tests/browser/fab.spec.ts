@@ -46,6 +46,27 @@ test("the first button takes pointer focus and only revealed actions enter Tab o
   await expect(actions.first()).toBeHidden();
 });
 
+test("both replacements show keyboard focus on entry and return", async ({ page }) => {
+  await openPreview(page, { component: "fab" });
+  for (const id of ["zoom", "publish"]) {
+    const dial = page.locator(`#${id}`);
+    const trigger = dial.locator(":scope > button:first-child");
+    const replacement = dial.locator(":scope > :nth-child(2)");
+    const previous = id === "zoom"
+      ? axisTriggers(page, "arrangement").last()
+      : example(page, "main_action");
+    await previous.focus();
+    await page.keyboard.press(tabKey(page));
+    await expect(trigger).toBeFocused();
+    await expect(replacement).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press(tabKey(page));
+    await expect(replacement).toHaveCSS("outline-style", "none");
+    await page.keyboard.press(`Shift+${tabKey(page)}`);
+    await expect(trigger).toBeFocused();
+    await expect(replacement).toHaveCSS("outline-style", "solid");
+  }
+});
+
 test("flower actions fan out within the frame and the decoration releases focus", async ({ page }) => {
   await openPreview(page, { component: "fab" });
   const modes = axisTriggers(page, "arrangement");

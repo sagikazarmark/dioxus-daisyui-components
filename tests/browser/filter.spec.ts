@@ -83,6 +83,17 @@ test("a dedicated native form synchronizes user and programmatic resets", async 
   await expect(form.locator(":checked")).toHaveValue("lake");
 });
 
+test("a canceled reset click cannot commit a later scripted reset", async ({ page }) => {
+  const panel = example(page, "reset");
+  const form = panel.locator("form");
+  await form.evaluate(el => el.addEventListener("click", event => event.preventDefault(), { once: true }));
+  await form.getByRole("button", { name: "Clear scene" }).click();
+  await expect(form.locator(":checked")).toHaveValue("lake");
+  // Schedule a separate task after the cancelled native activation.
+  await form.evaluate((el: HTMLFormElement) => setTimeout(() => el.reset(), 0));
+  await expect(panel.locator("output")).toHaveText("Scene: · commits: 0");
+});
+
 test("required clearing is local and submission includes only successful controls", async ({ page }) => {
   const form = page.locator("#search-prints");
   await expect(form.locator("form")).toHaveCount(0);

@@ -1,5 +1,7 @@
 use dioxus::prelude::*;
+use dioxus_primitives::dioxus_attributes::attributes;
 
+use crate::components::input::Input;
 use crate::components::validator::{VALIDATOR, ValidatorHint};
 
 /// A styled container can follow a nested number input. A textarea can opt in directly.
@@ -8,12 +10,12 @@ pub fn Example() -> Element {
     rsx! {
         div { class: "flex flex-wrap items-start gap-4",
             div {
-                label { class: "input {VALIDATOR}",
-                    "Copies (1–10)"
-                    input {
-                        r#type: "number", min: 1, max: 10, required: true,
-                        aria_describedby: "copies-hint",
-                    }
+                label { class: "block", r#for: "copies", "Copies (1–10)" }
+                Input {
+                    id: "copies", r#type: "number", min: 1, max: 10, required: true,
+                    suffix: rsx! { "copies" },
+                    wrapper_attributes: attributes!(span { class: VALIDATOR }),
+                    aria_describedby: "copies-hint",
                 }
                 ValidatorHint { id: "copies-hint", "Choose between 1 and 10 copies." }
             }
