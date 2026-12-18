@@ -63,6 +63,11 @@ test("the native summary opens and returns; only paged mode hides its siblings",
       expect((await computedStyle(summary, "content", "::before"))[0]).toContain("Back");
     } else {
       await expect(home).toBeVisible();
+      // The list has its full layout height even while ::details-content
+      // clips it to zero. WebKit skips the links until the disclosure expands.
+      await expect.poll(() => branch.evaluate(list =>
+        list.parentElement!.getBoundingClientRect().bottom >= list.getBoundingClientRect().bottom,
+      )).toBe(true);
     }
     await page.keyboard.press(tabKey(page));
     await expect(branch.getByRole("link").first()).toBeFocused();

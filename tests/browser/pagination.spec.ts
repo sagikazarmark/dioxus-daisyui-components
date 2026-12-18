@@ -19,8 +19,11 @@ test("page links announce and paint the current page; the gap is not a control",
   await expect(pages.getByRole("link", { name: "Page 8" })).toBeFocused();
   await expect(pages.locator('a[rel="prev"]')).toHaveAttribute("href", "?page=1");
   await page.keyboard.press(tabKey(page));
+  // Assert the link's actual navigation before the Preview router rewrites
+  // the query to its canonical theme on startup.
+  const next = page.waitForURL(/\?page=3$/, { waitUntil: "commit" });
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\?page=3$/);
+  await next;
 });
 
 test("selection is caller-controlled and boundary buttons really disable", async ({ page }) => {
