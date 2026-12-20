@@ -42,6 +42,11 @@ atomic here and needs no tooling-repository edit.
 `data-axis` marks a page-unique row whose direct non-`aria-hidden` children are one rendered
 Component per Axis value, in that Axis's `ALL` order, with no other visible direct children.
 
+`data-decorative-axis` is the same ordered row for a wholly decorative Component such as
+`SwapDisplay`. **All** direct children are the rendered values and are `aria-hidden="true"`.
+Explanatory text belongs outside the row. This keeps the ordinary `data-axis` exclusion of
+incidental hidden form participants intact.
+
 `data-axis-triggers` marks a page-unique row used when Axis values cannot be rendered side by side.
 Its direct non-`aria-hidden` children are one trigger per Axis value in `ALL` order; each trigger
 reveals or dispatches its corresponding value.

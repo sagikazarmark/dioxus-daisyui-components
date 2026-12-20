@@ -6,17 +6,17 @@ not an oversight: there is nothing in it a Dioxus component can wear.
 Every rule in `components/calendar.css` names another library's markup:
 
 ```css
-.cally::part(day) { … }
+.cally ::part(day) { … }
 .cally ::part(selected) { … }
-.react-day-picker .rdp-day_selected { … }
+.react-day-picker .rdp-selected { … }
 .vc .vc-arrow { … }
-.pika-single .is-selected .pika-button { … }
+.pika-single:is(div) .is-selected .pika-button { … }
 ```
 
 The `.cally` rules reach into a web component's **shadow tree** through `::part()`, which matches
 only elements a shadow root exposed with a `part` attribute; an element rendered from Rust into
 the light DOM cannot be reached by them at any specificity. The other selectors belong to
-React DayPicker, Vanilla Calendar Pro and Pikaday; putting `.rdp-day_selected` on a button would be the
+React DayPicker, Vanilla Calendar Pro and Pikaday; putting `.rdp-selected` on a button would be the
 registry inventing an attachment to a library the app does not have.
 
 So daisyUI's answer for a calendar is "use one of these libraries and we will style it",

@@ -23,16 +23,17 @@ An outer form reset preserves the bound choice; reset its value in the
 owner's reset handler if the application wants a different selection.
 
 Set `standalone_form` only outside other forms. This puts the group inside
-its own form with a native reset input. The form's reset event clears the
-selection even when it started nonempty. The reset event, rather than a
-missing radio change, synchronizes the Binding and `on_change`. Clearing
-waits until the next task so even a late `preventDefault()` on the reset
-event is respected. Canceling either the click or the reset leaves the
-selection alone and produces no write, notification or Commit. A controlled
-owner can also decline the proposed clear: the choice remains checked.
-A later selection supersedes a pending reset, even if the user returns to
-the same choice. A scripted reset can clear a retained selection while the
-options are loading.
+its own form with a native reset input. An uncanceled reset proposes a
+clear, even while the selected option is absent. Canceling the click or
+the reset prevents that action; stopping propagation alone does not.
+A scripted reset during a click is independent of the button's default
+action. The first accepted clear empties the selection. If the owner
+declines it, the choice stays checked and a subsequent reset can try again.
+
+A later radio change or notification from the controlling `value` or
+Binding supersedes a pending reset, even on a return to the same choice.
+Pass the signal directly if every write matters: a memo that coalesces
+several writes into an unchanged result exposes no such notification.
 
 ## Conformance
 
@@ -48,7 +49,8 @@ required and disabled override metadata. Focus requests target the selected
 enabled choice or the first enabled option. Movement between options and
 reset stays internal; leaving reports Focus Exit independently of Commit.
 User clearing returns focus to the first enabled option without selecting
-it. Otherwise WebKit can lose focus when the reset disappears even during
+it, unless focus has moved to another control outside the group.
+Otherwise WebKit can lose focus when the reset disappears even during
 keyboard selection. A scripted reset does not move focus.
 
 ## State bridging

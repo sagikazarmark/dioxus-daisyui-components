@@ -5,8 +5,9 @@ use dioxus_field::{
 };
 use dioxus_primitives::dioxus_attributes::attributes;
 use std::cell::Cell;
-use std::collections::{HashSet, VecDeque};
+use std::collections::HashSet;
 use std::rc::Rc;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// One native choice. The accessible name is also daisyUI's button text.
@@ -117,9 +118,12 @@ pub fn Filter(
             let script = format!(
                 r#"
                 const group = document.querySelector('[data-filter-group="{uid}"]');
+                const active = document.activeElement;
                 const item = ({clearing} ? null : group?.querySelector('input:enabled:checked:not(.filter-reset)'))
                     ?? group?.querySelector('input[type=radio]:enabled:not(.filter-reset)');
-                item?.focus();
+                // WebKit can focus a surrounding panel on pointer activation.
+                // Don't take focus back from a different control.
+                if (!{clearing} || active?.contains(group) || group?.contains(active)) item?.focus();
                 dioxus.send(item != null);
                 "#,
             );
@@ -238,15 +242,48 @@ pub fn Filter(
         ResetForm {
             uid,
             selection,
-            on_reset: move |(previous, origin): (String, ChangeOrigin)| {
-                // Owner updates need not fire a native change event.
-                if !disabled && *selection.peek() == previous {
+            on_reset: move |origin| {
+                if !disabled && !selection.peek().is_empty() {
                     choose.call((String::new(), origin));
                 }
             },
             {group}
         }
     }
+}
+
+// Renders and eval.recv can batch lake -> city -> lake. Subscribe directly
+// so the native reset listener can distinguish writes before and after it,
+// even in the same task and even while the selected option is absent.
+fn use_selection_revision(uid: usize, selection: ReadSignal<String>) -> Arc<AtomicUsize> {
+    let (revision, watch) = use_hook(move || {
+        let revision = Arc::new(AtomicUsize::new(0));
+        let current = revision.clone();
+        let watch = dioxus_core::ReactiveContext::new_with_callback(
+            move || {
+                let next = current.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
+                // In a Dioxus handler, web eval runs synchronously up to its
+                // first await. Writes outside a scope have no document; the
+                // next render publishes the revision in either case.
+                if dioxus_core::Runtime::try_current()
+                    .and_then(|rt| rt.try_current_scope_id())
+                    .is_some()
+                {
+                    document::eval(&format!(
+                        r#"
+                        const form = document.querySelector('form[data-filter-form="{uid}"]');
+                        if (form) form.dataset.filterRevision = "{next}";
+                    "#
+                    ));
+                }
+            },
+            dioxus_core::current_scope_id(),
+            std::panic::Location::caller(),
+        );
+        (revision, watch)
+    });
+    watch.reset_and_run_in(|| drop(selection.read()));
+    revision
 }
 
 // Dioxus's default_action_enabled only tracks Dioxus handlers. Keep the
@@ -259,11 +296,11 @@ fn ResetForm(
     /// The selection can outlive its option while choices reload.
     selection: ReadSignal<String>,
     /// A completed, uncanceled reset.
-    on_reset: Callback<(String, ChangeOrigin)>,
+    on_reset: Callback<ChangeOrigin>,
     children: Element,
 ) -> Element {
-    // Multiple resets can be dispatched before the first one finishes.
-    let mut pending = use_hook(|| CopyValue::new(VecDeque::new()));
+    let revision = use_selection_revision(uid, selection);
+    let rendered = revision.load(Ordering::Relaxed);
     let mut observer = use_hook(|| CopyValue::new(None::<document::Eval>));
     use_drop(move || {
         if let Some(channel) = observer.take() {
@@ -272,36 +309,36 @@ fn ResetForm(
     });
     rsx! {
         form {
-            // A preceding change in this task may not have rendered yet.
-            onreset: move |_| pending.write().push_back(selection.peek().clone()),
+            "data-filter-form": "{uid}",
+            "data-filter-revision": "{rendered}",
             onmounted: move |_| {
                 let script = format!(r#"
-                    const form = document.querySelector('[data-filter-group="{uid}"]')?.closest('form');
+                    const form = document.querySelector('form[data-filter-form="{uid}"]');
                     if (!form) return;
                     const controller = new AbortController();
-                    const options = {{ signal: controller.signal }};
+                    const options = {{ signal: controller.signal, capture: true }};
                     let activation;
-                    // Even a round trip to the same value supersedes a pending reset.
-                    let revision = 0;
-                    form.addEventListener('change', () => revision++, options);
+                    // A rejected radio proposal need not write the owner's signal.
+                    let changes = 0;
+                    form.addEventListener('change', () => changes++, options);
                     const reset = form.querySelector('input[type=reset]');
                     reset.addEventListener('click', event => {{
                         activation = event;
                         setTimeout(() => {{ if (activation === event) activation = null; }}, 0);
                     }}, options);
                     form.addEventListener('reset', event => {{
-                        const click = activation;
-                        activation = null;
-                        const atReset = revision;
-                        const enabled = !reset.disabled;
                         // A reset during click dispatch is scripted; the native
                         // default action starts only after dispatch finishes.
-                        const user = click?.eventPhase === Event.NONE && !click.defaultPrevented;
+                        const user = activation?.eventPhase === Event.NONE && !activation.defaultPrevented;
+                        if (user) activation = null;
+                        if (reset.disabled) return;
+                        const revision = Number(form.dataset.filterRevision);
+                        const atReset = changes;
                         setTimeout(() => {{
-                            // Complete every snapshot in order, even canceled ones.
-                            if (!form.isConnected) return;
-                            const valid = enabled && !event.defaultPrevented && revision === atReset;
-                            dioxus.send(valid ? user : null);
+                            if (form.isConnected && !controller.signal.aborted &&
+                                !event.defaultPrevented && changes === atReset) {{
+                                dioxus.send([revision, user]);
+                            }}
                         }}, 0);
                     }}, options);
                     await dioxus.recv();
@@ -309,16 +346,12 @@ fn ResetForm(
                 "#);
                 let mut channel = document::eval(&script);
                 observer.set(Some(channel));
+                let revision = revision.clone();
                 spawn(async move {
-                    while let Ok(result) = channel.recv::<Option<bool>>().await {
-                        let (Some(previous), Some(user)) = (pending.write().pop_front(), result) else {
-                            continue;
-                        };
-                        if previous.is_empty() {
-                            continue;
+                    while let Ok((at_reset, user)) = channel.recv::<(usize, bool)>().await {
+                        if revision.load(Ordering::Relaxed) == at_reset {
+                            on_reset.call(if user { ChangeOrigin::User } else { ChangeOrigin::Programmatic });
                         }
-                        let origin = if user { ChangeOrigin::User } else { ChangeOrigin::Programmatic };
-                        on_reset.call((previous, origin));
                     }
                 });
             },

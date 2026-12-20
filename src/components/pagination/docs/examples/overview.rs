@@ -5,6 +5,8 @@ use crate::components::pagination::{Pagination, PaginationEllipsis, PaginationLi
 /// The caller supplies real destinations and marks the current chapter.
 #[component]
 pub fn Example() -> Element {
+    // The Preview keeps the theme in its route. In your app, use your own
+    // destinations and query parameters, and mark the page you're on.
     let crate::Route::Component { theme, .. } = use_route() else {
         return rsx! {};
     };

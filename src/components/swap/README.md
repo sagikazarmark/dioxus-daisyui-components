@@ -37,8 +37,11 @@ There is no state to bridge on the native path: selectors read `:checked` and
 `:indeterminate` on a preceding input. The checkbox Primitive's button and hidden
 form participant do not give the faces that relationship. `default_indeterminate`
 sets the DOM-only property once on an initially unchecked input. Include
-`SwapIndeterminate` in that case. The browser clears it on activation; there is no
-three-state cycle. `SwapDisplay` is Presentational: there is no state to
+`SwapIndeterminate` in that case. Activation consumes it even if the owner
+rejects the change. Rendering a checked value also consumes it. Returning
+to unchecked never restores it. A native reset neither clears an unresolved
+mixed state nor replays a consumed one. The Binding stays boolean throughout.
+`SwapDisplay` is Presentational: there is no state to
 bridge and neither Tier applies.
 
 ## Axes

@@ -14,10 +14,10 @@ dioxus_registry_preview::component! {
             description: "The checkbox submits a string only while checked. Lock it to reject changes.",
         },
         states {
-            description: "A disabled checkbox and a mixed checkbox that becomes binary on activation.",
+            description: "Checked values take precedence over the mixed default. The required checkbox starts mixed.",
         },
         mixed {
-            description: "Each transition starts mixed and becomes binary on activation.",
+            description: "Three views of one selection. Activate a checkbox or choose Select all to resolve the mixed state.",
         },
         field {
             description: "A checkbox bound to a Field, with a separate Commit notification.",

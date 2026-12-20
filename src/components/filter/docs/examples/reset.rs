@@ -13,6 +13,7 @@ pub fn Example() -> Element {
     let mut writes = use_signal(|| 0);
     let mut origin = use_signal(String::new);
     let mut changes = use_signal(|| 0);
+    let mut exits = use_signal(|| 0);
     let binding = Binding::new(
         selection.into(),
         use_callback(move |(next, source)| {
@@ -34,6 +35,7 @@ pub fn Example() -> Element {
                 value: ReadSignal::from(selection),
                 binding,
                 on_change: move |_| changes += 1,
+                on_focus_exit: move |_| exits += 1,
                 options: if loading() {
                     vec![]
                 } else {
@@ -42,6 +44,16 @@ pub fn Example() -> Element {
             }
             output { "Scene: {selection} · commits: {commits}" }
             p { "Writes: {writes} · changes: {changes} · origin: {origin}" }
+            span { "Focus exits: {exits}" }
+            div { class: "flex gap-2",
+                for scene in ["city", "lake"] {
+                    button {
+                        r#type: "button", class: "btn btn-sm",
+                        onclick: move |_| selection.set(scene.into()),
+                        "Set {scene}"
+                    }
+                }
+            }
             button {
                 r#type: "button", class: "btn btn-sm", aria_pressed: locked(),
                 onclick: move |_| locked.toggle(),

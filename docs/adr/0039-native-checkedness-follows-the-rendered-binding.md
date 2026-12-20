@@ -12,8 +12,10 @@ event. Following Filter's caller-owned form convention, keep `defaultChecked`
 This applies equally to disabled, controlled, Field-bound and standalone
 controls. `default_value` initializes standalone state once. The form owner
 can explicitly restore its model; unrelated native inputs reset normally.
-`SwapInput`'s `default_indeterminate` is separate: the browser clears that
-one-shot property on activation. Reset does not replay the mixed state.
+`SwapInput`'s `default_indeterminate` is separate: seed it only when
+initially unchecked. Native activation clears it, even on a rejected change.
+Assigning `checked` does not, so rendering `true` must clear it too. Reset
+leaves this one-shot property alone.
 This decision does not apply to browser-owned state such as ThemeController.
 
 Filter's dedicated form additionally proposes a clear after an uncanceled
@@ -21,8 +23,22 @@ reset. A reset-button activation commits with User origin; `form.reset()`
 writes with Programmatic origin and does not commit. The native event must
 finish propagating: a later listener can still cancel it, and Dioxus's
 `default_action_enabled()` cannot see cancellation by native listeners.
-Observe the form locally and check the event in the next task. Snapshot
-the current Binding or explicit value during dispatch, even if its option
-is absent or a change has not rendered yet. Discard the proposal if
-the owner changed the value or a later radio change occurred, even if the
-user returned to the original choice.
+Observe each reset locally and check that same event in the next task.
+Stopping propagation can bypass a delegated handler without canceling the
+reset. A script running during click dispatch does not consume the native
+activation that follows dispatch.
+
+Snapshot the **revision** of the controlling `ReadSignal` during dispatch.
+An option can be absent and an earlier write need not have rendered yet.
+A later radio change or signal notification supersedes the reset. This
+includes a return to the original choice before the next render. Once a
+clear is accepted, other pending resets cannot clear it again; a rejected
+proposal leaves another reset free to propose its own clear.
+
+The boundary is what the owner publishes. For example, given
+`let view = use_memo(move || scene());` with `scene` initially `"lake"`,
+reset the form and call `scene.set("city".into()); scene.set("lake".into());`
+before the memo runs. Dioxus 0.7.10 compares the recomputed result with
+the previous one and never notifies readers of `view`. Neither `value`
+nor `Binding::read` exposes the memo's inputs. Passing `scene` directly
+instead publishes both writes, including when rendering is batched.
