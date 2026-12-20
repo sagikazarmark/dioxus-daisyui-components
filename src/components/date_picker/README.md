@@ -134,8 +134,8 @@ the two ways of setting a date from fighting.
 - `dropdown`, `dropdown-content`, `dropdown-open` and the positioning family: daisyUI's only
   floating box. The open state of a date picker is not reachable from here, so the modifier class
   that reveals the content could never be emitted; the panel is placed with utilities instead.
-- `cally`, `react-day-picker`, `pika-single`: daisyUI's calendar section, which styles three
-  JavaScript libraries' markup and reaches nothing rendered from Rust (ADR-0022).
+- daisyUI's calendar selectors target Cally, React DayPicker, Vanilla Calendar Pro and
+  legacy Pikaday markup, not the Primitive's grid (ADR-0022).
 - `input-ghost`: daisyUI's borderless field. Not exposed for the reason the button's other looks
   are not: a caller reaches it through `class`, which concatenates.
 - `validator`, `validator-hint`: daisyUI's validation paint, which reads `:user-invalid` off a

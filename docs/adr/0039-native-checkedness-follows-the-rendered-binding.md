@@ -21,6 +21,8 @@ reset. A reset-button activation commits with User origin; `form.reset()`
 writes with Programmatic origin and does not commit. The native event must
 finish propagating: a later listener can still cancel it, and Dioxus's
 `default_action_enabled()` cannot see cancellation by native listeners.
-Observe the form locally and check the event in the next task. Discard
-the proposal if the selection has since changed. This keeps the Binding
-authoritative without a document-wide listener or a second state owner.
+Observe the form locally and check the event in the next task. Snapshot
+the current Binding or explicit value during dispatch, even if its option
+is absent or a change has not rendered yet. Discard the proposal if
+the owner changed the value or a later radio change occurred, even if the
+user returned to the original choice.

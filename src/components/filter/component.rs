@@ -5,7 +5,7 @@ use dioxus_field::{
 };
 use dioxus_primitives::dioxus_attributes::attributes;
 use std::cell::Cell;
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -237,9 +237,9 @@ pub fn Filter(
     rsx! {
         ResetForm {
             uid,
+            selection,
             on_reset: move |(previous, origin): (String, ChangeOrigin)| {
-                // A later selection or programmatic update takes precedence
-                // over an earlier reset still waiting for dispatch to finish.
+                // Owner updates need not fire a native change event.
                 if !disabled && *selection.peek() == previous {
                     choose.call((String::new(), origin));
                 }
@@ -256,10 +256,14 @@ pub fn Filter(
 fn ResetForm(
     /// The group's local locator.
     uid: usize,
+    /// The selection can outlive its option while choices reload.
+    selection: ReadSignal<String>,
     /// A completed, uncanceled reset.
     on_reset: Callback<(String, ChangeOrigin)>,
     children: Element,
 ) -> Element {
+    // Multiple resets can be dispatched before the first one finishes.
+    let mut pending = use_hook(|| CopyValue::new(VecDeque::new()));
     let mut observer = use_hook(|| CopyValue::new(None::<document::Eval>));
     use_drop(move || {
         if let Some(channel) = observer.take() {
@@ -268,6 +272,8 @@ fn ResetForm(
     });
     rsx! {
         form {
+            // A preceding change in this task may not have rendered yet.
+            onreset: move |_| pending.write().push_back(selection.peek().clone()),
             onmounted: move |_| {
                 let script = format!(r#"
                     const form = document.querySelector('[data-filter-group="{uid}"]')?.closest('form');
@@ -275,6 +281,9 @@ fn ResetForm(
                     const controller = new AbortController();
                     const options = {{ signal: controller.signal }};
                     let activation;
+                    // Even a round trip to the same value supersedes a pending reset.
+                    let revision = 0;
+                    form.addEventListener('change', () => revision++, options);
                     const reset = form.querySelector('input[type=reset]');
                     reset.addEventListener('click', event => {{
                         activation = event;
@@ -283,13 +292,16 @@ fn ResetForm(
                     form.addEventListener('reset', event => {{
                         const click = activation;
                         activation = null;
-                        const previous = form.querySelector('input:checked')?.value;
-                        if (!previous || reset.disabled) return;
+                        const atReset = revision;
+                        const enabled = !reset.disabled;
                         // A reset during click dispatch is scripted; the native
                         // default action starts only after dispatch finishes.
                         const user = click?.eventPhase === Event.NONE && !click.defaultPrevented;
                         setTimeout(() => {{
-                            if (form.isConnected && !event.defaultPrevented) dioxus.send([previous, user]);
+                            // Complete every snapshot in order, even canceled ones.
+                            if (!form.isConnected) return;
+                            const valid = enabled && !event.defaultPrevented && revision === atReset;
+                            dioxus.send(valid ? user : null);
                         }}, 0);
                     }}, options);
                     await dioxus.recv();
@@ -298,7 +310,13 @@ fn ResetForm(
                 let mut channel = document::eval(&script);
                 observer.set(Some(channel));
                 spawn(async move {
-                    while let Ok((previous, user)) = channel.recv::<(String, bool)>().await {
+                    while let Ok(result) = channel.recv::<Option<bool>>().await {
+                        let (Some(previous), Some(user)) = (pending.write().pop_front(), result) else {
+                            continue;
+                        };
+                        if previous.is_empty() {
+                            continue;
+                        }
                         let origin = if user { ChangeOrigin::User } else { ChangeOrigin::Programmatic };
                         on_reset.call((previous, origin));
                     }

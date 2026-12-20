@@ -51,10 +51,11 @@ end. Each is bounded by the other.
 `binding` and `meta` accept explicit `dioxus-field` values. Without them, `Slider` and
 `RangeSlider` resolve Field Context and then standalone state. Field metadata supplies the root's
 id, ARIA disabled state, description relationships, and `data-*` state. Neither `group` nor
-`slider` supports `aria-required`. Required state is exposed as `data-required`; communicate
-the requirement in the visible label or description. The root's `role=group` also omits
-native names and deprecated validity ARIA. Explicit props and caller attributes
-win over metadata.
+`slider` supports `aria-required`. Required state is exposed as `data-required`. Include
+“required” in `label` so it is announced when a thumb receives focus. The Field description
+provides visible help and describes the group, not the individual thumbs. The root's
+`role=group` also omits native names and deprecated validity ARIA. Explicit props and
+caller attributes win over metadata.
 
 ## Conformance
 

@@ -9,6 +9,7 @@ pub fn Example() -> Element {
     let mut selection = use_signal(|| "lake".to_owned());
     let mut commits = use_signal(|| 0);
     let mut locked = use_signal(|| false);
+    let mut loading = use_signal(|| false);
     let mut writes = use_signal(|| 0);
     let mut origin = use_signal(String::new);
     let mut changes = use_signal(|| 0);
@@ -33,7 +34,11 @@ pub fn Example() -> Element {
                 value: ReadSignal::from(selection),
                 binding,
                 on_change: move |_| changes += 1,
-                options: vec![FilterOption::new("lake", "Lake"), FilterOption::new("city", "City")],
+                options: if loading() {
+                    vec![]
+                } else {
+                    vec![FilterOption::new("lake", "Lake"), FilterOption::new("city", "City")]
+                },
             }
             output { "Scene: {selection} · commits: {commits}" }
             p { "Writes: {writes} · changes: {changes} · origin: {origin}" }
@@ -41,6 +46,11 @@ pub fn Example() -> Element {
                 r#type: "button", class: "btn btn-sm", aria_pressed: locked(),
                 onclick: move |_| locked.toggle(),
                 "Lock scene"
+            }
+            button {
+                r#type: "button", class: "btn btn-sm", aria_pressed: loading(),
+                onclick: move |_| loading.toggle(),
+                "Simulate loading"
             }
         }
     }

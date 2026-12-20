@@ -173,6 +173,18 @@ test("controlled reset rejection preserves the choice and reports each origin on
   expect(await form.evaluate((el: HTMLFormElement) => [...new FormData(el)])).toEqual([["scene", "lake"]]);
 });
 
+test("a rejected clear does not consume another reset in the same task", async ({ page }) => {
+  const panel = example(page, "reset");
+  await panel.getByText("Lock scene").click();
+  await panel.locator("form").evaluate((form: HTMLFormElement) => {
+    form.reset();
+    form.querySelector<HTMLInputElement>("[type=reset]")!.click();
+  });
+  await expect(panel.locator("p")).toHaveText("Writes: 2 · changes: 2 · origin: User");
+  await expect(panel.locator("output")).toHaveText("Scene: lake · commits: 1");
+  await expect(panel.getByRole("radio", { checked: true })).toHaveValue("lake");
+});
+
 test("a deferred reset cannot clear a newer selection", async ({ page }) => {
   const panel = example(page, "reset");
   await panel.locator("form").evaluate((form: HTMLFormElement) => {
@@ -182,6 +194,44 @@ test("a deferred reset cannot clear a newer selection", async ({ page }) => {
   await page.evaluate(() => new Promise<void>(resolve => setTimeout(() => requestAnimationFrame(() => resolve()), 0)));
   await expect(panel.locator("output")).toHaveText("Scene: city · commits: 1");
   await expect(panel.getByRole("radio", { checked: true })).toHaveValue("city");
+});
+
+test("returning to the original choice still supersedes a pending reset", async ({ page }) => {
+  const panel = example(page, "reset");
+  await panel.locator("form").evaluate(async (form: HTMLFormElement) => {
+    form.reset();
+    form.querySelector<HTMLInputElement>('[value="city"]')!.click();
+    form.querySelector<HTMLInputElement>('[value="lake"]')!.click();
+    await new Promise<void>(resolve => setTimeout(() => requestAnimationFrame(() => resolve()), 0));
+  });
+  await expect(panel.locator("output")).toHaveText("Scene: lake · commits: 2");
+  await expect(panel.locator("p")).toHaveText("Writes: 2 · changes: 2 · origin: User");
+  await expect(panel.getByRole("radio", { checked: true })).toHaveValue("lake");
+});
+
+test("a reset after a selection in the same task clears the new choice", async ({ page }) => {
+  const panel = example(page, "reset");
+  await panel.locator("form").evaluate((form: HTMLFormElement) => {
+    form.querySelector<HTMLInputElement>('[value="city"]')!.click();
+    form.reset();
+  });
+  await expect(panel.locator("output")).toHaveText("Scene: · commits: 1");
+  await expect(panel.locator("p")).toHaveText("Writes: 2 · changes: 2 · origin: Programmatic");
+  await expect(panel.locator(":checked")).toHaveCount(0);
+});
+
+test("a scripted reset clears a retained choice while the options are loading", async ({ page }) => {
+  const panel = example(page, "reset");
+  const loading = panel.getByRole("button", { name: "Simulate loading" });
+  await loading.click();
+  await expect(panel.locator('input[type="radio"]')).toHaveCount(0);
+  await expect(panel.locator("output")).toHaveText("Scene: lake · commits: 0");
+  await panel.locator("form").evaluate((form: HTMLFormElement) => form.reset());
+  await expect(panel.locator("output")).toHaveText("Scene: · commits: 0");
+  await expect(panel.locator("p")).toHaveText("Writes: 1 · changes: 1 · origin: Programmatic");
+  await loading.click();
+  await expect(panel.getByRole("radio")).toHaveCount(2);
+  await expect(panel.locator(":checked")).toHaveCount(0);
 });
 
 test("required clearing is local and submission includes only successful controls", async ({ page }) => {

@@ -30,6 +30,9 @@ waits until the next task so even a late `preventDefault()` on the reset
 event is respected. Canceling either the click or the reset leaves the
 selection alone and produces no write, notification or Commit. A controlled
 owner can also decline the proposed clear: the choice remains checked.
+A later selection supersedes a pending reset, even if the user returns to
+the same choice. A scripted reset can clear a retained selection while the
+options are loading.
 
 ## Conformance
 

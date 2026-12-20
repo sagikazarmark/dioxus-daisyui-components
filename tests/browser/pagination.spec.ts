@@ -56,6 +56,8 @@ test("selection is caller-controlled and boundary buttons really disable", async
 test("size applies to the buttons; only the outer corners are rounded", async ({ page }) => {
   const controls = axis(page, "size").locator(":scope > a:first-child");
   await expect(controls).toHaveCount(5);
+  await expect(controls.first()).toHaveAccessibleName("1: Guide");
+  await expect(axis(page, "size").first().getByRole("link").last()).toHaveAccessibleName("2: Gallery");
   expectGrows((await computedStyle(controls, "height")).map(parseFloat), "size");
   const directions = axis(page, "direction");
   expect(await computedStyle(directions, "flex-direction")).toEqual(["row", "column"]);
