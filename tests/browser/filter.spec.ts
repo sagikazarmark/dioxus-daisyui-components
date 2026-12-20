@@ -346,6 +346,39 @@ for (const [loading, final] of [[false, "city"], [false, "lake"], [true, "lake"]
   });
 }
 
+test("an unrelated owner render keeps a pending reset valid", async ({ page }) => {
+  const panel = example(page, "reset");
+  await panel.getByText("Simulate loading").evaluate((button: HTMLButtonElement) => {
+    button.closest("[data-example-content]")!.querySelector<HTMLFormElement>("form")!.reset();
+    button.click();
+  });
+  await settleReset(page);
+  await expect(panel.locator("output")).toHaveText("Scene: · commits: 0");
+  await expect(panel.locator("p")).toHaveText("Writes: 1 · changes: 1 · origin: Programmatic");
+});
+
+for (const initial of ["lake", "city"]) {
+  test(`switching the owner during reset preserves its selection (from ${initial})`, async ({ page }) => {
+    const panel = example(page, "reset");
+    const alternate = panel.getByRole("button", { name: "Alternate scene" });
+    if (initial === "city") await panel.getByText("Set city").click();
+    await expect(panel.locator("output")).toHaveText(`Scene: ${initial} · commits: 0`);
+    await alternate.evaluate((button: HTMLButtonElement) => {
+      button.closest("[data-example-content]")!.querySelector<HTMLInputElement>("[type=reset]")!.click();
+      button.click();
+    });
+    await settleReset(page);
+    await expect(alternate).toHaveAttribute("aria-pressed", "true");
+    await expect(panel.locator("p")).toContainText("Writes: 0 · changes: 0");
+    await expect(panel.locator("output")).toHaveText("Scene: lake · commits: 0");
+    await expect(panel.getByRole("radio", { checked: true })).toHaveValue("lake");
+    await panel.getByRole("button", { name: "Clear scene" }).click();
+    await expect(panel.locator("output")).toHaveText("Scene: · commits: 1");
+    await alternate.click();
+    await expect(panel.locator("output")).toHaveText(`Scene: ${initial} · commits: 1`);
+  });
+}
+
 test("a reset after a selection in the same task clears the new choice", async ({ page }) => {
   const panel = example(page, "reset");
   await panel.locator("form").evaluate((form: HTMLFormElement) => {

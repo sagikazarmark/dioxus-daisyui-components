@@ -90,12 +90,13 @@ pub fn SwapInput(
     let checked = value.unwrap_or(binding.read)();
     // Unlike native activation, assigning checked doesn't clear indeterminate.
     // Only the mount can set it; an owner update can only clear it.
-    let starts_mixed = use_hook(|| default_indeterminate && !checked);
-    use_effect(use_reactive!(|checked| {
-        if starts_mixed && checked {
-            set_indeterminate(uid, false);
-        }
-    }));
+    let mut mixed_default = use_hook(|| CopyValue::new(default_indeterminate && !checked));
+    let clear_mixed = use_callback(move |()| set_indeterminate(uid, false));
+    if checked && mixed_default.take() {
+        // Capture this render. A parent effect can render false again before
+        // a reactive effect reads the latest checked value.
+        dioxus_core::queue_effect(move || clear_mixed.call(()));
+    }
     let meta_attributes = meta.attributes_for(
         &FieldControlOptions::new()
             .name(name.map(Rc::from))
@@ -128,7 +129,7 @@ pub fn SwapInput(
             value: form_value,
             onmounted: move |event| {
                 control.set(Some(event.data()));
-                if starts_mixed {
+                if mixed_default() {
                     set_indeterminate(uid, true);
                 }
             },

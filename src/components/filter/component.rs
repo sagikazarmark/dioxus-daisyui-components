@@ -241,7 +241,7 @@ pub fn Filter(
     rsx! {
         ResetForm {
             uid,
-            selection,
+            selection: ResetSelection(selection),
             on_reset: move |origin| {
                 if !disabled && !selection.peek().is_empty() {
                     choose.call((String::new(), origin));
@@ -251,6 +251,11 @@ pub fn Filter(
         }
     }
 }
+
+// A bare ReadSignal prop is retargeted in place by Dioxus, transferring
+// subscribers even when the new owner has the same value.
+#[derive(Clone, Copy, PartialEq)]
+struct ResetSelection(ReadSignal<String>);
 
 // Renders and eval.recv can batch lake -> city -> lake. Subscribe directly
 // so the native reset listener can distinguish writes before and after it,
@@ -282,7 +287,16 @@ fn use_selection_revision(uid: usize, selection: ReadSignal<String>) -> Arc<Atom
         );
         (revision, watch)
     });
-    watch.reset_and_run_in(|| drop(selection.read()));
+    // A render can box the same Signal in a fresh ReadSignal. Check the
+    // underlying subscription, not the identity of that temporary box.
+    let mut subscribed = false;
+    selection
+        .subscribers()
+        .visit(|ctx| subscribed |= *ctx == watch);
+    if !subscribed {
+        revision.fetch_add(1, Ordering::Relaxed);
+        watch.reset_and_run_in(|| drop(selection.read()));
+    }
     revision
 }
 
@@ -294,12 +308,12 @@ fn ResetForm(
     /// The group's local locator.
     uid: usize,
     /// The selection can outlive its option while choices reload.
-    selection: ReadSignal<String>,
+    selection: ResetSelection,
     /// A completed, uncanceled reset.
     on_reset: Callback<ChangeOrigin>,
     children: Element,
 ) -> Element {
-    let revision = use_selection_revision(uid, selection);
+    let revision = use_selection_revision(uid, selection.0);
     let rendered = revision.load(Ordering::Relaxed);
     let mut observer = use_hook(|| CopyValue::new(None::<document::Eval>));
     use_drop(move || {

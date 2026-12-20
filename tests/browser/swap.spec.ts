@@ -183,6 +183,17 @@ test("initially binary faces are legible in transition order", async ({ page }) 
   }
 });
 
+test("a checked render consumes mixed even if a parent effect immediately mutes it", async ({ page }) => {
+  const panel = example(page, "field");
+  const label = panel.locator("label.swap");
+  await panel.getByText("Keep muted").click();
+  await expectFace(label, "Sound", "Some audible", false, true);
+  await panel.getByText("Toggle sound").click();
+  await expectFace(label, "Sound", "Muted", false);
+  await expect(panel.locator("output")).toHaveText("Sound: false · commits: 0 · exits: 0");
+  expect(await panel.locator("form").evaluate((form: HTMLFormElement) => [...new FormData(form)])).toEqual([]);
+});
+
 test("the Field owner resolves mixed without a change or Commit", async ({ page }) => {
   const panel = example(page, "field");
   const label = panel.locator("label.swap");

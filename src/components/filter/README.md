@@ -30,8 +30,9 @@ A scripted reset during a click is independent of the button's default
 action. The first accepted clear empties the selection. If the owner
 declines it, the choice stays checked and a subsequent reset can try again.
 
-A later radio change or notification from the controlling `value` or
-Binding supersedes a pending reset, even on a return to the same choice.
+A later radio change, replacement of the controlling signal, or notification
+from `value` or the Binding supersedes a pending reset, even on a return
+to the same choice.
 Pass the signal directly if every write matters: a memo that coalesces
 several writes into an unchanged result exposes no such notification.
 

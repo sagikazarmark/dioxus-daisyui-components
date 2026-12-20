@@ -13,6 +13,12 @@ pub fn Example() -> Element {
     let context = use_hook(move || FieldContext::new(binding).with_meta(meta));
     let mut commits = use_signal(|| 0);
     let mut exits = use_signal(|| 0);
+    let mut muted = use_signal(|| false);
+    use_effect(move || {
+        if muted() && sound() {
+            sound.set(false);
+        }
+    });
 
     rsx! {
         form {
@@ -32,6 +38,11 @@ pub fn Example() -> Element {
                 }
             }
             button { r#type: "button", class: "btn btn-sm", onclick: move |_| sound.toggle(), "Toggle sound" }
+            button {
+                r#type: "button", class: "btn btn-sm", aria_pressed: muted(),
+                onclick: move |_| muted.toggle(),
+                "Keep muted"
+            }
         }
         output { "Sound: {sound} · commits: {commits} · exits: {exits}" }
     }

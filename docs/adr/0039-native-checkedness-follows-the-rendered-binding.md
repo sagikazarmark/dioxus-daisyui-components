@@ -14,8 +14,9 @@ controls. `default_value` initializes standalone state once. The form owner
 can explicitly restore its model; unrelated native inputs reset normally.
 `SwapInput`'s `default_indeterminate` is separate: seed it only when
 initially unchecked. Native activation clears it, even on a rejected change.
-Assigning `checked` does not, so rendering `true` must clear it too. Reset
-leaves this one-shot property alone.
+Assigning `checked` does not, so rendering `true` must clear it too. Queue
+the clear from that render: a parent effect can render `false` again before
+a child effect reads the latest value. Reset leaves this property alone.
 This decision does not apply to browser-owned state such as ThemeController.
 
 Filter's dedicated form additionally proposes a clear after an uncanceled
@@ -34,6 +35,12 @@ A later radio change or signal notification supersedes the reset. This
 includes a return to the original choice before the next render. Once a
 clear is accepted, other pending resets cannot clear it again; a rejected
 proposal leaves another reset free to propose its own clear.
+
+Replacing the controlling signal also supersedes a reset, even if the new
+owner holds the same choice. Dioxus can retarget a `ReadSignal` prop in
+place without notifying readers when the values agree. Keep the source
+intact across the private form boundary and check its subscription: a
+fresh `ReadSignal` wrapper around the same signal is not a new owner.
 
 The boundary is what the owner publishes. For example, given
 `let view = use_memo(move || scene());` with `scene` initially `"lake"`,
