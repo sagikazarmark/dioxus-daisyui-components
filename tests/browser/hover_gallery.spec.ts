@@ -2,6 +2,20 @@ import { expect, test } from "@playwright/test";
 
 import { computedStyle, openPreview } from "./preview";
 
+test("hover reveals are instantaneous with either motion preference", async ({ page }) => {
+  await openPreview(page, { component: "hover_gallery" }, "running");
+  const image = page.locator("#duo > img").last();
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.locator("#duo").hover();
+    await expect(image).toHaveCSS("transition-duration", "0s");
+    await expect(image).toHaveCSS("animation-name", "none");
+    await expect(image).toHaveCSS("opacity", "1");
+    await page.mouse.move(0, 0);
+    await expect(image).toHaveCSS("opacity", "0");
+  }
+});
+
 test("horizontal regions reveal different images and restore the cover on exit", async ({ page }) => {
   await openPreview(page, { component: "hover_gallery" });
   const gallery = page.locator("figure#proofs");

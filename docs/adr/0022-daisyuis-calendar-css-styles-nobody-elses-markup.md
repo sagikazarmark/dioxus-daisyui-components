@@ -22,6 +22,10 @@ So daisyUI's answer for a calendar is "use one of these three libraries and we w
 and this registry's premise is the opposite one: a Dioxus component, from a primitive, wearing
 daisyUI's classes.
 
+**Update (daisyUI 5.8.3):** The [current examples](https://daisyui.com/components/calendar/)
+show Vanilla Calendar Pro (`.vc`) alongside Cally and React DayPicker. The stylesheet
+still includes the older Pikaday selectors above. The decision applies to all four.
+
 ## What is used instead
 
 The classes daisyUI puts on a day everywhere it draws one *itself*: in its own documentation's

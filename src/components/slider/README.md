@@ -50,8 +50,10 @@ end. Each is bounded by the other.
 
 `binding` and `meta` accept explicit `dioxus-field` values. Without them, `Slider` and
 `RangeSlider` resolve Field Context and then standalone state. Field metadata supplies the root's
-id, ARIA required and disabled state, description relationships, and `data-*` state. The root's
-`role=group` omits native names and deprecated validity ARIA. Explicit props and caller attributes
+id, ARIA disabled state, description relationships, and `data-*` state. Neither `group` nor
+`slider` supports `aria-required`. Required state is exposed as `data-required`; communicate
+the requirement in the visible label or description. The root's `role=group` also omits
+native names and deprecated validity ARIA. Explicit props and caller attributes
 win over metadata.
 
 ## Conformance
@@ -182,6 +184,18 @@ width. Put the fill first, followed by the handle or handles: with one handle th
 back to the left edge, and with two it runs between their centres. The default root lets the
 focused handle's outline extend beyond the box so `.range` does not clip the ring. A caller
 replacing the root appearance must also allow for that outline.
+
+**Pointer geometry is a known Primitive limitation.** At revision `8db95e8`,
+`SliderImpl` measures the root for both the initial pointer position and drag
+deltas, while thumb percentages are relative to the inset track. Pressing the
+centre of a 24px thumb at minimum on a 256px slider can therefore move 0 to 5
+on a 0–100 scale. Both handles are affected; larger steps can mask the error.
+With closely spaced handles the Primitive can even pick the other one:
+pressing the lower handle at `0..8` can change the range to `0..5`.
+Removing the inset would clip the endpoints (ADR-0016). The Primitive needs to
+measure the travel box for both operations. It also uses physical left offsets
+in RTL, and `inverted` negates the pointer span without changing the origin
+or the rendered percentages, so horizontal presses can clamp to minimum.
 
 **There is no vertical slider in daisyUI's sense.** `range-vertical` turns a native input by its
 writing mode and re-points the box shadow that draws the fill. Neither styles the Primitive's

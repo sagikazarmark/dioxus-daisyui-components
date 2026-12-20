@@ -9,8 +9,8 @@ pub fn Example() -> Element {
         div { "data-axis": "size", class: "flex flex-wrap items-center gap-3",
             for size in PaginationSize::ALL.iter().copied() {
                 Pagination { aria_label: "Results {size:?}",
-                    PaginationLink { size, href: "?page=1", "1" }
-                    PaginationLink { size, href: "?page=2", "2" }
+                    PaginationLink { size, href: "#result-pages", aria_label: "Guide", "1" }
+                    PaginationLink { size, href: "#gallery-pages", aria_label: "Gallery", "2" }
                 }
             }
         }

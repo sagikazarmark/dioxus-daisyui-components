@@ -18,6 +18,13 @@ to emit and no reason to lift state (ADR-0006). `pressed`, `default_pressed` and
 `on_pressed_change` go straight to the Primitive. It uses the caller's value when controlled
 and keeps its own value otherwise.
 
+Switching `pressed` to `None` reveals the Primitive's fallback. It starts at
+the **mount-time** `Some` value, or `default_pressed` if uncontrolled at mount.
+Every user proposal updates that fallback, even while controlled; later
+programmatic `Some` updates do not. Before the move to Tier 1 the fallback
+always started at `default_pressed`. Callers relying on that difference
+should set the desired value explicitly and keep control.
+
 The disabled state is not bridged and does not need to be: the primitive sets the `disabled`
 attribute on the `button`, and daisyUI's rule is `.btn:disabled`. It is a native attribute rather
 than an ARIA one, so it is not Tier 1 either; there is nothing to bridge.

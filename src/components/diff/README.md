@@ -24,7 +24,11 @@ There is no state to bridge because the component has no state; neither Tier app
 
 ## Axes
 
-None. The browser owns the split; dimensions and aspect ratio are caller classes.
+`resizer_appearance: DiffResizerAppearance` defaults to the hover scrollbar
+gutter described below. `None` emits no utilities. Supply replacement
+classes on `resizer_class`; without a usable scrollbar width, Linux WebKit
+can lose the native drag target. The browser owns the split; dimensions
+and aspect ratio are caller classes.
 
 ## Deviations
 

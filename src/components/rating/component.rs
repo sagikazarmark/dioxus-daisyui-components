@@ -202,6 +202,7 @@ pub fn Rating(
     use_focus_registration(focus_group);
 
     let change_binding = binding.clone();
+    let refresh = dioxus::dioxus_core::schedule_update();
     let choose = use_callback(move |next: String| {
         change_binding.write(next.clone(), ChangeOrigin::User);
         if let Some(handler) = on_change {
@@ -211,6 +212,8 @@ pub fn Rating(
         if let Some(handler) = on_commit {
             handler.call(());
         }
+        // A controlled owner can decline the native change without rendering.
+        refresh();
     });
     let exit = use_callback(move |()| {
         binding.focus_exit();
@@ -245,8 +248,8 @@ pub fn Rating(
                     name: "{name}",
                     value: "",
                     disabled,
-                    checked: selected.is_empty(),
                     onchange: move |_| choose.call(String::new()),
+                    ..checked(selected.is_empty()),
                 }
             }
             for (index, option) in options.into_iter().enumerate() {
@@ -257,6 +260,7 @@ pub fn Rating(
                         RatingPrecision::Half => "mask-half-2",
                     };
                     let score = option.value;
+                    let active = selected == score;
                     rsx! {
                         input {
                             key: "{score}",
@@ -265,14 +269,23 @@ pub fn Rating(
                             class: "mask {shape} {half} {option.class}",
                             aria_label: option.label,
                             value: "{score}",
-                            checked: selected == score,
                             disabled: disabled || option.disabled,
                             required,
                             onchange: move |_| choose.call(score.clone()),
+                            ..checked(active),
                         }
                     }
                 }
             }
         }
     }
+}
+
+// Dioxus 0.7's ordinary checked is not volatile. Reassert the live property
+// on refresh and make native reset restore the same rendered selection.
+fn checked(active: bool) -> Vec<Attribute> {
+    vec![
+        Attribute::new("checked", active, None, true),
+        Attribute::new("initial_checked", active, None, false),
+    ]
 }

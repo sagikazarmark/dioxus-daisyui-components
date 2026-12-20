@@ -95,8 +95,14 @@ pub fn SwapInput(
             .required(required)
             .surface(FieldSurface::NATIVE),
     );
-    let locator = attributes!(input { "data-swap-input": "{uid}" });
-    let merged = merge_attributes(vec![meta_attributes, attributes, locator]);
+    // Reassert checked even after a refused change. Native reset uses
+    // defaultChecked (initial_checked), not the live checked property.
+    let mut control_attributes = attributes!(input {
+        "data-swap-input": "{uid}",
+        initial_checked: checked,
+    });
+    control_attributes.push(Attribute::new("checked", checked, None, true));
+    let merged = merge_attributes(vec![meta_attributes, attributes, control_attributes]);
     let mut control: Signal<Option<Rc<MountedData>>> = use_signal(|| None);
     let focus_control = use_callback(move |()| {
         if let Some(input) = control() {
@@ -107,10 +113,10 @@ pub fn SwapInput(
     });
     use_focus_registration(focus_control);
     let change_binding = binding.clone();
+    let refresh = dioxus::dioxus_core::schedule_update();
     rsx! {
         input {
             type: "checkbox",
-            checked,
             value: form_value,
             onmounted: move |event| {
                 control.set(Some(event.data()));
@@ -138,6 +144,7 @@ pub fn SwapInput(
                 if let Some(handler) = on_commit {
                     handler.call(());
                 }
+                refresh();
             },
             onfocusout: move |_| {
                 binding.focus_exit();
@@ -205,14 +212,40 @@ pub fn SwapOff(
     }
 }
 
+/// Face orientation while a Flip checkbox is mixed.
+#[derive(Copy, Clone, Debug, Default, PartialEq)]
+#[non_exhaustive]
+pub enum SwapIndeterminateAppearance {
+    #[default]
+    Default,
+    None,
+}
+
+impl SwapIndeterminateAppearance {
+    /// Every appearance in Preview order.
+    pub const ALL: &'static [Self] = &[Self::Default, Self::None];
+
+    /// daisyUI 5.8.3 otherwise leaves the mixed face turned away.
+    pub const fn class(self) -> &'static str {
+        match self {
+            Self::Default => "[.swap-flip_input:indeterminate~&]:transform-none",
+            Self::None => "",
+        }
+    }
+}
+
 /// Visual content for a native checkbox's indeterminate state.
 #[component]
 pub fn SwapIndeterminate(
+    /// Turn the mixed face forward during Flip, or supply your own transform.
+    #[props(default)]
+    appearance: SwapIndeterminateAppearance,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
+    let appearance = appearance.class();
     let base = attributes!(span {
-        class: "swap-indeterminate",
+        class: "swap-indeterminate {appearance}",
         aria_hidden: "true"
     });
     let merged = merge_attributes(vec![base, attributes]);

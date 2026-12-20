@@ -15,18 +15,21 @@ pub fn Example() -> Element {
     let mut exits = use_signal(|| 0);
 
     rsx! {
-        Field { context,
-            FieldLabel { "Sound" }
-            Swap { class: "text-xl justify-self-start",
-                SwapInput {
-                    aria_label: "Sound",
-                    on_commit: move |_| commits += 1,
-                    on_focus_exit: move |_| exits += 1,
+        form {
+            Field { context,
+                FieldLabel { "Sound" }
+                Swap { class: "text-xl justify-self-start",
+                    SwapInput {
+                        aria_label: "Sound",
+                        name: "sound",
+                        on_commit: move |_| commits += 1,
+                        on_focus_exit: move |_| exits += 1,
+                    }
+                    SwapOn { "Audible" }
+                    SwapOff { "Muted" }
                 }
-                SwapOn { "Audible" }
-                SwapOff { "Muted" }
             }
-            output { "Sound: {sound} · commits: {commits} · exits: {exits}" }
         }
+        output { "Sound: {sound} · commits: {commits} · exits: {exits}" }
     }
 }

@@ -9,8 +9,8 @@ pub fn Example() -> Element {
         div { "data-axis": "direction", class: "flex items-start gap-6",
             for direction in PaginationDirection::ALL.iter().copied() {
                 Pagination { direction, aria_label: "Chapters {direction:?}",
-                    PaginationLink { href: "?chapter=1", "First" }
-                    PaginationLink { href: "?chapter=2", "Second" }
+                    PaginationLink { href: "#result-pages", "First" }
+                    PaginationLink { href: "#gallery-pages", "Second" }
                 }
             }
         }

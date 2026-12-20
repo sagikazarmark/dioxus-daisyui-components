@@ -3,75 +3,33 @@ use dioxus_daisyui_components::components::{
     field::Field,
     filter::{Filter, FilterOption},
 };
-use dioxus_field::{ChangeOrigin, testing::ChangeOriginProbe};
-use dioxus_html::SerializedMouseData;
+use dioxus_field::{ChangeOrigin, FieldContext, FieldMetaValues, use_field_meta_state};
 
 use crate::harness::*;
 
 #[test]
-fn only_optional_filters_can_render_without_choices() {
-    fn empty(required: bool) -> Element {
-        rsx! { Filter { required, options: vec![], reset_label: "Clear", aria_label: "Empty" } }
-    }
-
-    // Dioxus catches a rejected Component's panic instead of mounting the group.
-    for required in [false, true] {
-        let edits = VirtualDom::new_with_props(empty, required)
-            .rebuild_to_vec()
-            .edits;
-        let mounted = edits.iter().any(|edit| {
-            matches!(
-                edit,
-                dioxus_core::Mutation::SetAttribute {
-                    name: "data-filter-group",
-                    ..
-                }
-            )
+fn an_explicit_optional_override_allows_registration_in_a_required_field() {
+    fn app((context, required): (FieldContext, Option<bool>)) -> Element {
+        let meta = use_field_meta_state(FieldMetaValues {
+            required: true,
+            ..Default::default()
         });
-        assert_eq!(mounted, !required);
-    }
-}
-
-#[test]
-fn a_bubbling_click_cancellation_preserves_programmatic_reset_origin() {
-    fn app(harness: InteractionHarness<String>) -> Element {
-        let value = use_signal(|| "lake".to_owned());
         rsx! {
-            div { onclick: move |event| event.prevent_default(),
-                Filter {
-                    standalone_form: true,
-                    binding: harness.binding(value.into()),
-                    reset_label: "Clear",
-                    options: vec![FilterOption::new("lake", "Lake")],
-                }
+            Field { context: context.with_meta(meta),
+                Filter { required, options: vec![], reset_label: "Clear", aria_label: "Size" }
             }
         }
     }
 
-    let harness = InteractionHarness::new();
-    let (button, mut dom) = InteractionDom::mount_with_edits(
-        VirtualDom::new_with_props(app, harness.clone()),
-        "reset",
-        |edits| {
-            edits.iter().find_map(|edit| match edit {
-                dioxus_core::Mutation::NewEventListener { name, id } if name == "click" => {
-                    let mut attributes = ControlAttributes::default();
-                    attributes.apply(edits, *id);
-                    (attributes.get("aria-label") == Some("Clear")).then_some(*id)
-                }
-                _ => None,
-            })
-        },
-    );
-    let form = dom.control;
-    dom.control = button.expect("reset input");
-    dom.dispatch("click", SerializedMouseData::default());
-    // No timer or render between the cancelled activation and form.reset().
-    dom.control = form;
-    dispatch_input_event(&dom, "reset", "");
-    harness
-        .changes
-        .assert_writes(&[(String::new(), ChangeOrigin::Programmatic)]);
+    // A required Field without any native validation target is a producer
+    // error. Dioxus catches it before the control can register with the Field.
+    for required in [None, Some(false)] {
+        let context = FieldContext::empty();
+        let focus = context.focus_request();
+        let mut dom = VirtualDom::new_with_props(app, (context, required));
+        dom.rebuild_in_place();
+        assert_eq!(dom.in_runtime(|| focus.request()), required == Some(false));
+    }
 }
 
 fn interaction(harness: InteractionHarness<String>) -> Element {
@@ -126,37 +84,5 @@ fn resolution(harness: ResolutionHarness<String>) -> Element {
 
 #[test]
 fn explicit_and_context_bindings_agree_with_the_native_radio_metadata() {
-    for (source, explicit) in [
-        (ResolutionSource::Explicit, true),
-        (ResolutionSource::Context, false),
-    ] {
-        let harness = ResolutionHarness {
-            source,
-            explicit_changes: ChangeOriginProbe::new(),
-            context_changes: ChangeOriginProbe::new(),
-        };
-        let dom = InteractionDom::mount(
-            VirtualDom::new_with_props(resolution, harness.clone()),
-            "change",
-        );
-        assert_eq!(dom.attributes.has("checked"), explicit);
-        assert_eq!(
-            dom.attributes.get("name"),
-            Some(if explicit {
-                "explicit-meta-name"
-            } else {
-                "context-name"
-            })
-        );
-        assert!(dom.attributes.has("required"));
-        assert!(!dom.attributes.has("disabled"));
-        dispatch_input_event(&dom, "change", "1");
-        let (active, other) = if explicit {
-            (harness.explicit_changes, harness.context_changes)
-        } else {
-            (harness.context_changes, harness.explicit_changes)
-        };
-        active.assert_writes(&[("1".into(), ChangeOrigin::User)]);
-        other.assert_writes(&[]);
-    }
+    assert_native_radio_resolution(resolution);
 }

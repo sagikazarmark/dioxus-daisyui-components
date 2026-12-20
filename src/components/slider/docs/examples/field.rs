@@ -41,7 +41,7 @@ pub fn Example() -> Element {
             SliderField {
                 context: volume_context,
                 label: "Volume",
-                description: "Set the playback volume.",
+                description: "Required. Set the playback volume.",
                 size: SliderSize::Sm,
                 appearance: SliderAppearance::None,
                 field_appearance: FieldAppearance::None,
@@ -68,7 +68,7 @@ pub fn Example() -> Element {
             RangeSliderField {
                 context: span_context,
                 label: "Price range",
-                description: "Set the acceptable price span.",
+                description: "Required. Set the acceptable price span.",
                 size: SliderSize::Lg,
                 class: "w-64",
                 "data-testid": "field-aware-range-slider",

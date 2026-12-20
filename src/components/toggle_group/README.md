@@ -21,6 +21,12 @@ directly, so the Registry needs neither Lifted state (ADR-0006) nor a second con
 `pressed`, `default_pressed` and `on_pressed_change` go straight to the group Primitive for
 both single and multiple selection.
 
+Releasing control (`pressed: None`) reveals the Primitive's fallback set.
+It starts at the controlled set at mount, or `default_pressed` if initially
+uncontrolled. User proposals update it in either mode, but programmatic
+controlled updates do not. Before Tier 1 it always started at `default_pressed`.
+Keep control and pass the desired set explicitly if that distinction matters.
+
 The disabled state is not bridged and does not need to be: the primitive sets the `disabled`
 attribute on each `button`, and daisyUI's rule is `.btn:disabled`. It is a native attribute rather
 than an ARIA one, so it is not Tier 1 either; there is nothing to bridge.

@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 
-use crate::components::rating::{Rating, RatingOption, RatingSize};
+use crate::components::rating::{Rating, RatingSize};
+use crate::examples::rating::overview::five_scores;
 
 /// Five independently named groups, from extra small to extra large.
 #[component]
@@ -12,9 +13,7 @@ pub fn Example() -> Element {
                     size,
                     aria_label: "Size {size:?}",
                     default_value: "4",
-                    options: (1..=5)
-                        .map(|n| RatingOption::new(n.to_string(), format!("{n} of 5")))
-                        .collect::<Vec<_>>(),
+                    options: five_scores(),
                 }
             }
         }

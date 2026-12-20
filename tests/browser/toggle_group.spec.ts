@@ -61,6 +61,30 @@ test.describe("styling", () => {
 });
 
 test.describe("behaviour", () => {
+  test("single and multiple mode retain user sets across control changes", async ({ page }) => {
+    const panel = example(page, "ownership");
+    const items = panel.locator("button[aria-pressed]");
+    const check = async (states: boolean[], changes: number) => {
+      await expect.poll(() => items.evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-pressed"))))
+        .toEqual(states.map(String));
+      await expect(panel.locator("output")).toHaveText(`Changes: ${changes}`);
+    };
+    await check([true, false, false, true], 0);
+    await panel.getByText("Force second").click();
+    await check([false, true, false, true], 0);
+    await panel.getByText("Use fallback").click();
+    await check([true, false, false, true], 0);
+    await items.nth(2).click();
+    await check([true, false, true, true], 1);
+    await panel.getByText("Force first").click();
+    await items.nth(1).click();
+    await check([false, true, true, false], 2);
+    await panel.getByText("Force first").click();
+    await check([true, false, true, false], 2);
+    await panel.getByText("Use fallback").click();
+    await check([false, true, true, true], 2);
+  });
+
   test("multiple items paint independently from aria-pressed", async ({ page }) => {
     const off = item(page, "Off");
     const on = item(page, "On");

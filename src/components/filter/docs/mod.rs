@@ -16,5 +16,8 @@ dioxus_registry_preview::component! {
         reset {
             description: "This Filter owns a dedicated form. Its native reset also clears the controlled selection.",
         },
+        empty {
+            description: "An optional group can start empty while waiting for choices.",
+        },
     },
 }

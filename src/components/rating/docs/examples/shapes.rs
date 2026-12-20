@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 
-use crate::components::rating::{Rating, RatingOption, RatingShape};
+use crate::components::rating::{Rating, RatingShape};
+use crate::examples::rating::overview::five_scores;
 
 /// Change the shape independently of the caller’s fill colour.
 #[component]
@@ -13,9 +14,7 @@ pub fn Example() -> Element {
                     class: "[&>input]:bg-primary",
                     aria_label: "Shape {shape:?}",
                     default_value: "3",
-                    options: (1..=5)
-                        .map(|n| RatingOption::new(n.to_string(), format!("{n} of 5")))
-                        .collect::<Vec<_>>(),
+                    options: five_scores(),
                 }
             }
         }

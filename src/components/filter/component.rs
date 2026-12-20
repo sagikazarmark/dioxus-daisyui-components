@@ -87,7 +87,8 @@ pub fn Filter(
     let uid = use_hook(|| NEXT_GROUP.fetch_add(1, Ordering::Relaxed));
     let binding = use_binding(binding, default_value);
     let meta = use_field_meta(meta);
-    let selected = value.unwrap_or(binding.read)();
+    let selection = value.unwrap_or(binding.read);
+    let selected = selection();
     let name = name
         .or_else(|| meta.name().map(|name| name.to_string()))
         .filter(|name| !name.is_empty())
@@ -157,9 +158,6 @@ pub fn Filter(
     // As in Rating, an internal focusin cancels the pending Focus Exit.
     let generation = use_hook(|| Rc::new(Cell::new(0_u64)));
     let entering = generation.clone();
-    // A native reset fires no change. Distinguish activation from form.reset().
-    let activated = use_hook(|| Rc::new(Cell::new(None::<MouseEvent>)));
-    let clicked = activated.clone();
     let group = rsx! {
         div {
             onfocusin: move |_| entering.set(entering.get().wrapping_add(1)),
@@ -183,17 +181,6 @@ pub fn Filter(
                     value: "×",
                     aria_label: reset_label,
                     disabled,
-                    onclick: move |event| {
-                        clicked.set(Some(event));
-                        // The click's default action dispatches reset in this task.
-                        // A cancelled click has no reset to consume the activation.
-                        let clicked = clicked.clone();
-                        spawn(async move {
-                            let mut next = document::eval("setTimeout(() => dioxus.send(true), 0);");
-                            let _: Result<bool, _> = next.recv().await;
-                            clicked.take();
-                        });
-                    },
                 }
             } else if required {
                 // A checked empty radio would satisfy HTML required.
@@ -235,7 +222,7 @@ pub fn Filter(
                             value: "{choice}",
                             disabled: disabled || option.disabled,
                             required,
-                            initial_checked: !standalone_form && active,
+                            initial_checked: active,
                             onchange: move |_| choose.call((choice.clone(), ChangeOrigin::User)),
                             ..checked(active),
                         }
@@ -248,17 +235,76 @@ pub fn Filter(
         return group;
     }
     rsx! {
-        form {
-            onreset: move |event| {
-                let user = activated.take().is_some_and(|click| click.default_action_enabled());
-                if disabled || selected.is_empty() {
-                    event.prevent_default();
-                    return;
+        ResetForm {
+            uid,
+            on_reset: move |(previous, origin): (String, ChangeOrigin)| {
+                // A later selection or programmatic update takes precedence
+                // over an earlier reset still waiting for dispatch to finish.
+                if !disabled && *selection.peek() == previous {
+                    choose.call((String::new(), origin));
                 }
-                let origin = if user { ChangeOrigin::User } else { ChangeOrigin::Programmatic };
-                choose.call((String::new(), origin));
             },
             {group}
+        }
+    }
+}
+
+// Dioxus's default_action_enabled only tracks Dioxus handlers. Keep the
+// actual native event until *all* listeners have run, including ancestors.
+// The observer and its receiving task live only as long as this dedicated form.
+#[component]
+fn ResetForm(
+    /// The group's local locator.
+    uid: usize,
+    /// A completed, uncanceled reset.
+    on_reset: Callback<(String, ChangeOrigin)>,
+    children: Element,
+) -> Element {
+    let mut observer = use_hook(|| CopyValue::new(None::<document::Eval>));
+    use_drop(move || {
+        if let Some(channel) = observer.take() {
+            let _ = channel.send(());
+        }
+    });
+    rsx! {
+        form {
+            onmounted: move |_| {
+                let script = format!(r#"
+                    const form = document.querySelector('[data-filter-group="{uid}"]')?.closest('form');
+                    if (!form) return;
+                    const controller = new AbortController();
+                    const options = {{ signal: controller.signal }};
+                    let activation;
+                    const reset = form.querySelector('input[type=reset]');
+                    reset.addEventListener('click', event => {{
+                        activation = event;
+                        setTimeout(() => {{ if (activation === event) activation = null; }}, 0);
+                    }}, options);
+                    form.addEventListener('reset', event => {{
+                        const click = activation;
+                        activation = null;
+                        const previous = form.querySelector('input:checked')?.value;
+                        if (!previous || reset.disabled) return;
+                        // A reset during click dispatch is scripted; the native
+                        // default action starts only after dispatch finishes.
+                        const user = click?.eventPhase === Event.NONE && !click.defaultPrevented;
+                        setTimeout(() => {{
+                            if (form.isConnected && !event.defaultPrevented) dioxus.send([previous, user]);
+                        }}, 0);
+                    }}, options);
+                    await dioxus.recv();
+                    controller.abort();
+                "#);
+                let mut channel = document::eval(&script);
+                observer.set(Some(channel));
+                spawn(async move {
+                    while let Ok((previous, user)) = channel.recv::<(String, bool)>().await {
+                        let origin = if user { ChangeOrigin::User } else { ChangeOrigin::Programmatic };
+                        on_reset.call((previous, origin));
+                    }
+                });
+            },
+            {children}
         }
     }
 }

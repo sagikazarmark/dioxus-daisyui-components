@@ -1,6 +1,6 @@
 import { expect, type Locator, test } from "@playwright/test";
 
-import { example, openPreview, tabKey } from "./preview";
+import { axis, example, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "diff" });
@@ -35,6 +35,15 @@ test("two keyboard stops reveal opposite sides", async ({ page }) => {
   await page.keyboard.press(tabKey(page));
   await expect(figure.getByRole("group", { name: "Reveal the night edition" })).toBeFocused();
   await expect.poll(() => split(figure)).toBeCloseTo(0.05);
+});
+
+test("the caller can replace the handle gutter without replacing the resizer", async ({ page }) => {
+  const handles = axis(page, "resizer").locator(".diff-resizer");
+  await expect(handles).toHaveCount(2);
+  await expect(handles.first()).toHaveCSS("overflow-y", "hidden");
+  await expect(handles.last()).toHaveCSS("overflow-y", "scroll");
+  await expect(handles.last()).not.toHaveClass(/hover:overflow-y-scroll|:w-3\b/);
+  await expect(handles.last()).toHaveCSS("resize", "horizontal");
 });
 
 test("dragging the native resize corner moves the dividing line", async ({ page }) => {

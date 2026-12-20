@@ -1,7 +1,7 @@
-# daisyUI coverage after Batch 4
+# daisyUI coverage after Batch 5
 
 The [official catalog](https://daisyui.com/components/) listed **68** distinct
-component pages on 2026-12-18 (5.8.3). The [Registry](../component.json)
+component pages on 2026-12-20 (Registry pin: 5.8.3). The [Registry](../component.json)
 lists **87** installable units. These are different denominators: one install
 can supply several controls, and the Registry also ships Field integration,
 add-ons and components without an upstream counterpart.
@@ -63,9 +63,11 @@ constant and sibling hint, not an implicit mode of Field controls
 
 **Calendar** is partial under this CSS integration criterion. `Calendar` and
 `RangeCalendar` provide single-date and range selection, navigation and
-keyboard operation. They use themed buttons and utilities. The upstream
-entry specifically styles Cally, React DayPicker and Pikaday; none of those
-selectors can style the Primitive's grid
+keyboard operation. They use themed buttons and utilities. The current
+[Calendar documentation](https://daisyui.com/components/calendar/) covers
+Cally, React DayPicker and Vanilla Calendar Pro. The pinned 5.8.3 stylesheet
+also retains legacy Pikaday selectors (`.pika-single`). None of these
+integrations styles the Primitive's grid
 ([ADR-0022](adr/0022-daisyuis-calendar-css-styles-nobody-elses-markup.md)).
 
 Other differences are narrower than a missing component. Button appearance

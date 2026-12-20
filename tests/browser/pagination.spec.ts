@@ -3,11 +3,11 @@ import { expect, test } from "@playwright/test";
 import { axis, computedStyle, example, expectGrows, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
-  await openPreview(page, { component: "pagination" });
+  await openPreview(page, { component: "pagination", theme: "dark" });
 });
 
 test("page links announce and paint the current page; the gap is not a control", async ({ page }) => {
-  const pages = page.getByRole("navigation", { name: "Search results" });
+  const pages = page.getByRole("navigation", { name: "Navigation guide" });
   const current = pages.getByRole("link", { name: "Page 2" });
   await expect(current).toHaveAttribute("aria-current", "page");
   await expect(pages.locator('[aria-current="page"]')).toHaveCount(1);
@@ -17,13 +17,17 @@ test("page links announce and paint the current page; the gap is not a control",
   await current.focus();
   await page.keyboard.press(tabKey(page));
   await expect(pages.getByRole("link", { name: "Page 8" })).toBeFocused();
-  await expect(pages.locator('a[rel="prev"]')).toHaveAttribute("href", "?page=1");
+  await expect(pages.locator('a[rel="prev"]')).toHaveAttribute("href", "/components/link?theme=dark");
+  await expect(current).toHaveAttribute("href", new URL(page.url()).pathname + "?theme=dark");
   await page.keyboard.press(tabKey(page));
-  // Assert the link's actual navigation before the Preview router rewrites
-  // the query to its canonical theme on startup.
-  const next = page.waitForURL(/\?page=3$/, { waitUntil: "commit" });
+  await expect(pages.getByRole("link", { name: "Next" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await next;
+  await expect(page.locator('[data-page="menu"]')).toBeAttached();
+  await expect(page).toHaveURL(/\/components\/menu\?theme=dark$/);
+  await expect(page.locator('[data-switcher="theme"] [data-value="dark"]')).toBeChecked();
+  await page.goBack();
+  await expect(current).toHaveAttribute("aria-current", "page");
+  await expect(page).toHaveURL(/\/components\/pagination\?theme=dark$/);
 });
 
 test("selection is caller-controlled and boundary buttons really disable", async ({ page }) => {

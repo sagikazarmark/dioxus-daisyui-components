@@ -6,10 +6,11 @@ use crate::components::swap::{Swap, SwapIndeterminate, SwapInput, SwapOff, SwapO
 #[component]
 pub fn Example() -> Element {
     rsx! {
-        div { class: "flex gap-6",
+        form { class: "flex gap-6",
             Swap {
                 SwapInput {
                     aria_label: "Locked",
+                    name: "locked",
                     default_value: true,
                     disabled: true,
                 }
@@ -17,7 +18,12 @@ pub fn Example() -> Element {
                 SwapOff { "Unlocked" }
             }
             Swap {
-                SwapInput { aria_label: "Select all", default_indeterminate: true }
+                SwapInput {
+                    aria_label: "Select all",
+                    name: "all",
+                    required: true,
+                    default_indeterminate: true,
+                }
                 SwapIndeterminate { "Some" }
                 SwapOn { "All" }
                 SwapOff { "None" }

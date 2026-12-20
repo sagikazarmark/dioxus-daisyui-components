@@ -2,7 +2,7 @@ dioxus_registry_preview::component! {
     group: "navigation",
     examples: {
         overview {
-            description: "The browser follows the links. Only the current page has aria-current.",
+            description: "Browse the guide from Link through Pagination to Menu. The links keep your theme.",
         },
         selection {
             description: "The caller selects a page and disables the first and last boundaries.",

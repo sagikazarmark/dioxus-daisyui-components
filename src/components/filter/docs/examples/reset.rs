@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_field::Binding;
 
 use crate::components::filter::{Filter, FilterOption};
 
@@ -7,6 +8,21 @@ use crate::components::filter::{Filter, FilterOption};
 pub fn Example() -> Element {
     let mut selection = use_signal(|| "lake".to_owned());
     let mut commits = use_signal(|| 0);
+    let mut locked = use_signal(|| false);
+    let mut writes = use_signal(|| 0);
+    let mut origin = use_signal(String::new);
+    let mut changes = use_signal(|| 0);
+    let binding = Binding::new(
+        selection.into(),
+        use_callback(move |(next, source)| {
+            writes += 1;
+            origin.set(format!("{source:?}"));
+            if !locked() {
+                selection.set(next);
+            }
+        }),
+        use_callback(move |_| commits += 1),
+    );
     rsx! {
         div { class: "grid gap-3",
             Filter {
@@ -15,11 +31,17 @@ pub fn Example() -> Element {
                 reset_label: "Clear scene",
                 name: "scene",
                 value: ReadSignal::from(selection),
-                on_change: move |next| selection.set(next),
-                on_commit: move |_| commits += 1,
+                binding,
+                on_change: move |_| changes += 1,
                 options: vec![FilterOption::new("lake", "Lake"), FilterOption::new("city", "City")],
             }
             output { "Scene: {selection} · commits: {commits}" }
+            p { "Writes: {writes} · changes: {changes} · origin: {origin}" }
+            button {
+                r#type: "button", class: "btn btn-sm", aria_pressed: locked(),
+                onclick: move |_| locked.toggle(),
+                "Lock scene"
+            }
         }
     }
 }

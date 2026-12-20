@@ -122,9 +122,9 @@ an axis value rather than something a caller draws.
 
 ## daisyUI classes deliberately not used
 
-- `cally`, `react-day-picker`, `pika-single` and everything under them: daisyUI's calendar
-  section in its entirety, which styles three JavaScript libraries' markup and reaches nothing
-  rendered from Rust (ADR-0022).
+- `cally`, `react-day-picker`, `vc` and the legacy `pika-single` selectors: daisyUI styles
+  the markup of Cally, React DayPicker, Vanilla Calendar Pro and Pikaday. None matches the
+  Primitive's grid (ADR-0022).
 - `card`, `card-body`: the box daisyUI would draw around a panel. It brings a body element's
   padding rules with it and a calendar has no body; the box here is four utilities, all of them
   switchable off.

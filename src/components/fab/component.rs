@@ -34,6 +34,30 @@ pub enum FabReplacement {
     MainAction(Element),
 }
 
+/// Keyboard focus on the replacement while the trigger is transparent.
+#[derive(Copy, Clone, Debug, Default, PartialEq)]
+#[non_exhaustive]
+pub enum FabFocusAppearance {
+    #[default]
+    Default,
+    None,
+}
+
+impl FabFocusAppearance {
+    /// Every appearance in Preview order.
+    pub const ALL: &'static [Self] = &[Self::Default, Self::None];
+
+    /// Mirror the named peer's keyboard focus on the visible replacement.
+    pub const fn class(self) -> &'static str {
+        match self {
+            Self::Default => {
+                "peer-focus-visible/fab:outline-2 peer-focus-visible/fab:outline-offset-2"
+            }
+            Self::None => "",
+        }
+    }
+}
+
 /// Put [`FabTrigger`] first, followed by one direct child per action.
 #[component]
 pub fn Fab(
@@ -56,6 +80,12 @@ pub fn Fab(
 pub fn FabTrigger(
     /// Close decoration or main action shown over the trigger on focus.
     replacement: Option<FabReplacement>,
+    /// Keyboard focus indicator on the replacement.
+    #[props(default)]
+    focus_appearance: FabFocusAppearance,
+    /// Additional classes on the close or main-action wrapper.
+    #[props(default)]
+    replacement_class: String,
     #[props(extends = GlobalAttributes)]
     #[props(extends = button)]
     attributes: Vec<Attribute>,
@@ -67,15 +97,15 @@ pub fn FabTrigger(
     let merged = merge_attributes(vec![base, attributes]);
     // daisyUI fades the focused trigger itself. Mirror its keyboard outline
     // on the visible replacement until focus moves to an action.
-    let focus = "peer-focus-visible/fab:outline-2 peer-focus-visible/fab:outline-offset-2";
+    let focus = focus_appearance.class();
     rsx! {
         button { ..merged, {children} }
         match replacement {
             Some(FabReplacement::Close(content)) => rsx! {
-                div { class: "fab-close {focus}", aria_hidden: "true", {content} }
+                div { class: "fab-close {focus} {replacement_class}", aria_hidden: "true", {content} }
             },
             Some(FabReplacement::MainAction(content)) => rsx! {
-                div { class: "fab-main-action {focus}", {content} }
+                div { class: "fab-main-action {focus} {replacement_class}", {content} }
             },
             None => rsx! {},
         }

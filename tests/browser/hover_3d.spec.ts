@@ -31,6 +31,8 @@ test("eight empty zones tilt the first child and release it on exit", async ({ p
 });
 
 test("reduced motion removes the transition, and one enclosing link serves the whole card", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator("#pass > .card:first-child")).not.toHaveCSS("transition-duration", "0s");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator("#pass > .card:first-child")).toHaveCSS("transition-duration", "0s");
   const panel = example(page, "linked");
