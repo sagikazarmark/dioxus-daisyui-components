@@ -3,8 +3,9 @@ use std::{ops::Range, rc::Rc};
 use dioxus::core::{AttributeValue, ListenerCallback};
 use dioxus::prelude::*;
 use dioxus_field::{
-    Binding, ChangeOrigin, FieldContext, FieldControlOptions, FieldMeta, FieldSurface,
-    ValiditySurface, merge_attributes, use_binding, use_field_meta, use_focus_registration,
+    AttributeSurface, Binding, ChangeOrigin, FieldContext, FieldControlOptions, FieldMeta,
+    FieldSurface, ValiditySurface, merge_attributes, use_binding, use_field_meta,
+    use_focus_registration,
 };
 use dioxus_primitives::dioxus_attributes::attributes;
 use dioxus_primitives::slider;
@@ -165,6 +166,9 @@ fn use_slider_root<T: Clone + PartialEq + 'static>(
             .required(props.required)
             .name(props.name.map(Rc::from))
             .surface(FieldSurface {
+                // Neither group nor slider supports aria-required. Field
+                // metadata still exposes data-required on the group.
+                required: AttributeSurface::Omit,
                 validity: ValiditySurface::Omit,
                 ..FieldSurface::ARIA_WIDGET
             }),

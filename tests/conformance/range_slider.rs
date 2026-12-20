@@ -250,7 +250,7 @@ fn binding_resolution_precedence_holds_for_values_and_meta_flags() {
             assert!(!dom.root_attributes.has("aria-invalid"));
             assert!(!dom.root_attributes.class_contains("range-error"));
             assert_eq!(dom.root_attributes.get("aria-disabled"), Some("true"));
-            assert_eq!(dom.root_attributes.get("aria-required"), Some("true"));
+            assert!(!dom.root_attributes.has("aria-required"));
             assert!(!dom.root_attributes.has("disabled"));
             assert!(!dom.root_attributes.has("required"));
             assert_eq!(dom.root_attributes.get("data-disabled"), Some("true"));

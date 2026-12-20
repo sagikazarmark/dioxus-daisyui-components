@@ -33,7 +33,7 @@ pub fn Example() -> Element {
                 options: vec![FilterOption::new("local", "Local"), FilterOption::new("world", "Worldwide")],
             }
             button { class: "btn", r#type: "submit", "Search prints" }
-            output { "Submitted: {result}" }
         }
+        output { "Submitted: {result}" }
     }
 }

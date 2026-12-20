@@ -90,7 +90,13 @@ test("required radios validate and submit; disabled radios are inert and omitted
   expect(await valid()).toBe(true);
   expect(await form.evaluate((el: HTMLFormElement) => [...new FormData(el)])).toEqual([["quality", "2"]]);
   await form.getByRole("button").click();
-  await expect(form.locator("output")).toHaveText("Submitted: 2");
+  await expect(example(page, "form").locator("output")).toHaveText("Submitted: 2");
+  expect(await form.evaluate((el: HTMLFormElement) => {
+    el.reset();
+    return [...new FormData(el)];
+  })).toEqual([["quality", "2"]]);
+  await expect(previous.getByRole("radio").nth(3)).toBeChecked();
+  expect(await valid()).toBe(true);
 });
 
 test("Field metadata, focus requests and user writes reach the native group", async ({ page }) => {
@@ -103,4 +109,35 @@ test("Field metadata, focus requests and user writes reach the native group", as
   await expect(group.getByRole("radio").nth(1)).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(panel.locator("output")).toHaveText("Book: 3");
+  await panel.locator("form").evaluate((form: HTMLFormElement) => form.reset());
+  await expect(group.getByRole("radio").nth(2)).toBeChecked();
+  await expect(panel.locator("output")).toHaveText("Book: 3");
+});
+
+test("a controlled score survives rejected choices, clearing and native reset", async ({ page }) => {
+  const form = example(page, "controlled").locator("form");
+  const radios = form.getByRole("radio");
+  const check = async (value: string, commits: number) => {
+    await expect(page.locator("#review-log")).toContainText(`Rating: ${value} · commits: ${commits}`);
+    await expect(form.getByRole("radio", { checked: true })).toHaveValue(value);
+    expect(await form.evaluate((node: HTMLFormElement) => [...new FormData(node)]))
+      .toEqual([["review", value]]);
+    expect((await computedStyle(form.locator(".mask"), "opacity")).map(Number))
+      .toEqual([1, 2, 3, 4, 5].map(n => n <= Number(value) ? 1 : 0.2));
+  };
+  await radios.nth(3).click();
+  await check("3", 1);
+  const lock = form.getByRole("button", { name: "Lock score" });
+  await lock.click();
+  for (const [i, index] of [4, 4, 0].entries()) {
+    await radios.nth(index).click();
+    await check("3", i + 2);
+  }
+  await form.getByText("Set maximum").click();
+  await form.evaluate((node: HTMLFormElement) => node.reset());
+  await check("5", 4);
+  await lock.click();
+  await radios.first().click();
+  await form.evaluate((node: HTMLFormElement) => node.reset());
+  await check("", 5);
 });

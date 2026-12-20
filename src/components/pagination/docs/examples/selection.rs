@@ -9,6 +9,7 @@ pub fn Example() -> Element {
 
     rsx! {
         Pagination {
+            id: "gallery-pages",
             aria_label: "Gallery",
             class: "shadow-sm",
             "data-owner": "caller",

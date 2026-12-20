@@ -40,7 +40,7 @@ pub fn Example() -> Element {
         div { class: "grid max-w-md gap-8",
             SliderField {
                 context: volume_context,
-                label: "Volume",
+                label: "Volume (required)",
                 description: "Set the playback volume.",
                 size: SliderSize::Sm,
                 appearance: SliderAppearance::None,
@@ -67,7 +67,7 @@ pub fn Example() -> Element {
 
             RangeSliderField {
                 context: span_context,
-                label: "Price range",
+                label: "Price range (required)",
                 description: "Set the acceptable price span.",
                 size: SliderSize::Lg,
                 class: "w-64",

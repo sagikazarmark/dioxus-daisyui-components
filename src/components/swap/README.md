@@ -26,6 +26,11 @@ Field metadata, focus registration, `name`, `disabled`, `required` and global
 attributes belong to the input. `form_value` is the string submitted when checked,
 separate from the boolean. The decorative display has no Field contract.
 
+When a controlled change is refused, the checkbox returns to the rendered
+boolean without another write or Commit. A native form reset preserves that
+current value, including standalone changes. `default_value` seeds the Binding
+only at mount. Set the owner's value explicitly to restore an earlier value.
+
 ## State bridging
 
 There is no state to bridge on the native path: selectors read `:checked` and
@@ -33,13 +38,21 @@ There is no state to bridge on the native path: selectors read `:checked` and
 form participant do not give the faces that relationship. `default_indeterminate`
 sets the DOM-only property once on an initially unchecked input. Include
 `SwapIndeterminate` in that case. The browser clears it on activation; there is no
-three-state cycle. `SwapDisplay` maps the caller's `active` directly to `swap-active`
-(Tier 2 paint), without lifting or mirroring state.
+three-state cycle. `SwapDisplay` is Presentational: there is no state to
+bridge and neither Tier applies.
 
 ## Axes
 
 Both containers take `transition: SwapTransition`: the default opacity transition,
 `swap-rotate` or `swap-flip`. The faces accept text, icons or other phrasing content.
+
+`SwapDisplay`'s boolean `active` Axis selects the off face (`false`, no modifier)
+or the on face (`true`, `swap-active`). The External Example shows both.
+
+`SwapIndeterminate` takes `appearance: SwapIndeterminateAppearance`. daisyUI
+5.8.3 turns the Flip mixed face away and hides its back. `Default` removes
+that transform only while mixed in a Flip. `None` emits no utility; supply
+your own front-facing transform on that part when using Flip.
 
 ## Deviations
 

@@ -342,8 +342,8 @@ impl Surface {
     fn required(self) -> Option<&'static str> {
         match self {
             Self::Native => Some("required"),
-            Self::ButtonWidget | Self::AriaWidget | Self::Slider => Some("aria-required"),
-            Self::Select => None,
+            Self::ButtonWidget | Self::AriaWidget => Some("aria-required"),
+            Self::Select | Self::Slider => None,
         }
     }
 
@@ -380,7 +380,14 @@ const CONTROLS: &[ControlSpec] = &[
         control: swap_input,
         listener: "change",
         surface: Surface::Native,
-        structural_attributes: &["aria-label", "checked", "data-swap-input", "type", "value"],
+        structural_attributes: &[
+            "aria-label",
+            "checked",
+            "initial_checked",
+            "data-swap-input",
+            "type",
+            "value",
+        ],
         explicit_false_attributes: &[],
     },
     ControlSpec {

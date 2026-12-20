@@ -20,5 +20,16 @@ pub fn Example() -> Element {
                 SwapOff { "▶" }
             }
         }
+        div { "data-axis": "active", class: "flex gap-4",
+            for active in [false, true] {
+                span {
+                    if active { "Playing " } else { "Paused " }
+                    SwapDisplay { active,
+                        SwapOn { "Ⅱ" }
+                        SwapOff { "▶" }
+                    }
+                }
+            }
+        }
     }
 }

@@ -72,6 +72,44 @@ pub(crate) struct ResolutionHarness<T> {
     pub(crate) context_changes: ChangeOriginProbe<T>,
 }
 
+/// Adapters render radios "1" and "2", with "1" selected by the explicit
+/// Binding and "2" by context. Both override disabled but inherit required.
+pub(crate) fn assert_native_radio_resolution(resolution: fn(ResolutionHarness<String>) -> Element) {
+    for (source, explicit) in [
+        (ResolutionSource::Explicit, true),
+        (ResolutionSource::Context, false),
+    ] {
+        let harness = ResolutionHarness {
+            source,
+            explicit_changes: ChangeOriginProbe::new(),
+            context_changes: ChangeOriginProbe::new(),
+        };
+        let dom = InteractionDom::mount(
+            VirtualDom::new_with_props(resolution, harness.clone()),
+            "change",
+        );
+        assert_eq!(dom.attributes.has("checked"), explicit);
+        assert_eq!(
+            dom.attributes.get("name"),
+            Some(if explicit {
+                "explicit-meta-name"
+            } else {
+                "context-name"
+            })
+        );
+        assert!(dom.attributes.has("required"));
+        assert!(!dom.attributes.has("disabled"));
+        dispatch_input_event(&dom, "change", "1");
+        let (active, other) = if explicit {
+            (harness.explicit_changes, harness.context_changes)
+        } else {
+            (harness.context_changes, harness.explicit_changes)
+        };
+        active.assert_writes(&[("1".into(), ChangeOrigin::User)]);
+        other.assert_writes(&[]);
+    }
+}
+
 pub(crate) struct ResolutionMetaIds {
     pub(crate) explicit_id: &'static str,
     pub(crate) explicit_name: &'static str,

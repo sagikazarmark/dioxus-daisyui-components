@@ -9,18 +9,23 @@ Every rule in `components/calendar.css` names another library's markup:
 .cally::part(day) { … }
 .cally ::part(selected) { … }
 .react-day-picker .rdp-day_selected { … }
+.vc .vc-arrow { … }
 .pika-single .is-selected .pika-button { … }
 ```
 
 The `.cally` rules reach into a web component's **shadow tree** through `::part()`, which matches
 only elements a shadow root exposed with a `part` attribute; an element rendered from Rust into
-the light DOM cannot be reached by them at any specificity. The other two are class names that
-belong to two JavaScript date pickers; putting `.rdp-day_selected` on a button would be the
+the light DOM cannot be reached by them at any specificity. The other selectors belong to
+React DayPicker, Vanilla Calendar Pro and Pikaday; putting `.rdp-day_selected` on a button would be the
 registry inventing an attachment to a library the app does not have.
 
-So daisyUI's answer for a calendar is "use one of these three libraries and we will style it",
+So daisyUI's answer for a calendar is "use one of these libraries and we will style it",
 and this registry's premise is the opposite one: a Dioxus component, from a primitive, wearing
 daisyUI's classes.
+
+**Update (daisyUI 5.8.3):** The [current examples](https://daisyui.com/components/calendar/)
+show Vanilla Calendar Pro (`.vc`) alongside Cally and React DayPicker. The stylesheet
+still includes the older Pikaday selectors above. The decision applies to all four.
 
 ## What is used instead
 

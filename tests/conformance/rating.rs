@@ -3,7 +3,7 @@ use dioxus_daisyui_components::components::{
     field::Field,
     rating::{Rating, RatingOption},
 };
-use dioxus_field::{ChangeOrigin, testing::ChangeOriginProbe};
+use dioxus_field::ChangeOrigin;
 
 use crate::harness::*;
 
@@ -55,37 +55,5 @@ fn resolution(harness: ResolutionHarness<String>) -> Element {
 
 #[test]
 fn explicit_and_context_bindings_agree_with_the_native_radio_metadata() {
-    for (source, explicit) in [
-        (ResolutionSource::Explicit, true),
-        (ResolutionSource::Context, false),
-    ] {
-        let harness = ResolutionHarness {
-            source,
-            explicit_changes: ChangeOriginProbe::new(),
-            context_changes: ChangeOriginProbe::new(),
-        };
-        let dom = InteractionDom::mount(
-            VirtualDom::new_with_props(resolution, harness.clone()),
-            "change",
-        );
-        assert_eq!(dom.attributes.has("checked"), explicit);
-        assert_eq!(
-            dom.attributes.get("name"),
-            Some(if explicit {
-                "explicit-meta-name"
-            } else {
-                "context-name"
-            })
-        );
-        assert!(dom.attributes.has("required"));
-        assert!(!dom.attributes.has("disabled"));
-        dispatch_input_event(&dom, "change", "1");
-        let (active, other) = if explicit {
-            (harness.explicit_changes, harness.context_changes)
-        } else {
-            (harness.context_changes, harness.explicit_changes)
-        };
-        active.assert_writes(&[("1".into(), ChangeOrigin::User)]);
-        other.assert_writes(&[]);
-    }
+    assert_native_radio_resolution(resolution);
 }

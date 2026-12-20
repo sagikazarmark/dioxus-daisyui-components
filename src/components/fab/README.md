@@ -25,6 +25,11 @@ attribute, Escape handler or focus trap is supplied.
 most four** actions. daisyUI hides additional children; neither the trigger
 nor its replacement counts. Motion preferences suppress the transitions.
 
+`FabTrigger`'s `focus_appearance: FabFocusAppearance` defaults to a visible
+keyboard outline on either replacement. `None` emits no focus utilities.
+Supply a visible alternative through `replacement_class`, using
+`peer-focus-visible/fab:` to follow the trigger's structural `peer/fab`.
+
 ## Deviations
 
 Upstream uses a focusable `div` with `role="button"` because Safari need not

@@ -16,6 +16,9 @@ dioxus_registry_preview::component! {
         controlled {
             description: "A controlled toggle that the caller can release from another button.",
         },
+        ownership {
+            description: "Compare releasing an initially controlled toggle with taking control of a standalone one.",
+        },
         customization {
             title: "Your own classes",
             description: "A caller's classes join the component's own, and the icon toggle daisyUI's swap is left to the caller for.",

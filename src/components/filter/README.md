@@ -25,7 +25,14 @@ owner's reset handler if the application wants a different selection.
 Set `standalone_form` only outside other forms. This puts the group inside
 its own form with a native reset input. The form's reset event clears the
 selection even when it started nonempty. The reset event, rather than a
-missing radio change, synchronizes the Binding and `on_change`.
+missing radio change, synchronizes the Binding and `on_change`. Clearing
+waits until the next task so even a late `preventDefault()` on the reset
+event is respected. Canceling either the click or the reset leaves the
+selection alone and produces no write, notification or Commit. A controlled
+owner can also decline the proposed clear: the choice remains checked.
+A later selection supersedes a pending reset, even if the user returns to
+the same choice. A scripted reset can clear a retained selection while the
+options are loading.
 
 ## Conformance
 

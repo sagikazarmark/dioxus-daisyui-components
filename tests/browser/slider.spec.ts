@@ -456,12 +456,13 @@ test("SliderField composes generated relationships and forwards appearances", as
   const sliderThumb = sliderRoot.getByRole("slider");
   const parts = await fieldParts(page, sliderRoot);
 
-  await expect(parts.label).toHaveText("Volume");
+  await expect(parts.label).toHaveText("Volume (required)");
   await expect(parts.label).toHaveAttribute("for", parts.controlId);
   await expect(parts.description).toHaveText("Set the playback volume.");
+  await expect(sliderRoot).toHaveAccessibleDescription(/Set the playback volume\./);
   await expect(parts.error).toHaveAttribute("aria-live", "polite");
   await expect(parts.error).toHaveText("Choose a supported volume");
-  await expect(sliderThumb).toHaveAccessibleName("Volume");
+  await expect(sliderThumb).toHaveAccessibleName("Volume (required)");
 
   await expect(sliderRoot).toHaveClass(/\brange-sm\b/);
   await expect(sliderRoot).toHaveClass(/\brange-error\b/);
@@ -481,7 +482,8 @@ test("SliderField composes generated relationships and forwards appearances", as
 
   await expect(sliderRoot).not.toHaveAttribute("name");
   await expect(sliderRoot).not.toHaveAttribute("required");
-  await expect(sliderRoot).toHaveAttribute("aria-required", "true");
+  await expect(sliderRoot).not.toHaveAttribute("aria-required");
+  await expect(sliderRoot).toHaveAttribute("data-required", "true");
   await expect(sliderRoot).not.toHaveAttribute("aria-invalid");
   await expect(sliderRoot).not.toHaveAttribute("aria-errormessage");
   await expect(sliderRoot).toHaveAttribute("data-invalid", "true");
@@ -502,13 +504,14 @@ test("RangeSliderField labels both thumbs and preserves Field behaviour", async 
   const rangeEnd = rangeRoot.getByRole("slider").last();
   const parts = await fieldParts(page, rangeRoot);
 
-  await expect(parts.label).toHaveText("Price range");
+  await expect(parts.label).toHaveText("Price range (required)");
   await expect(parts.label).toHaveAttribute("for", parts.controlId);
   await expect(parts.description).toHaveText("Set the acceptable price span.");
+  await expect(rangeRoot).toHaveAccessibleDescription(/Set the acceptable price span\./);
   await expect(parts.error).toHaveAttribute("aria-live", "polite");
   await expect(parts.error).toHaveText("Choose a supported price range");
-  await expect(rangeStart).toHaveAccessibleName("Price range");
-  await expect(rangeEnd).toHaveAccessibleName("Price range");
+  await expect(rangeStart).toHaveAccessibleName("Price range (required)");
+  await expect(rangeEnd).toHaveAccessibleName("Price range (required)");
 
   await expect(rangeRoot).toHaveClass(/\brange-lg\b/);
   await expect(rangeRoot).toHaveClass(/\brange-error\b/);
@@ -518,7 +521,8 @@ test("RangeSliderField labels both thumbs and preserves Field behaviour", async 
 
   await expect(rangeRoot).not.toHaveAttribute("name");
   await expect(rangeRoot).not.toHaveAttribute("required");
-  await expect(rangeRoot).toHaveAttribute("aria-required", "true");
+  await expect(rangeRoot).not.toHaveAttribute("aria-required");
+  await expect(rangeRoot).toHaveAttribute("data-required", "true");
   await expect(rangeRoot).not.toHaveAttribute("aria-invalid");
   await expect(rangeRoot).not.toHaveAttribute("aria-errormessage");
   await expect(rangeRoot).toHaveAttribute("data-invalid", "true");

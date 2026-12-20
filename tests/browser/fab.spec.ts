@@ -54,17 +54,35 @@ test("both replacements show keyboard focus on entry and return", async ({ page 
     const replacement = dial.locator(":scope > :nth-child(2)");
     const previous = id === "zoom"
       ? axisTriggers(page, "arrangement").last()
-      : example(page, "main_action");
+      : axisTriggers(page, "focus").last();
     await previous.focus();
     await page.keyboard.press(tabKey(page));
     await expect(trigger).toBeFocused();
     await expect(replacement).toHaveCSS("outline-style", "solid");
+    await expect(replacement).toHaveCSS("outline-width", "2px");
+    await expect(replacement).toHaveCSS("outline-offset", "2px");
     await page.keyboard.press(tabKey(page));
     await expect(replacement).toHaveCSS("outline-style", "none");
     await page.keyboard.press(`Shift+${tabKey(page)}`);
     await expect(trigger).toBeFocused();
     await expect(replacement).toHaveCSS("outline-style", "solid");
   }
+});
+
+test("the replacement can follow keyboard focus with only caller utilities", async ({ page }) => {
+  await openPreview(page, { component: "fab" });
+  const modes = axisTriggers(page, "focus");
+  await expect(modes).toHaveCount(2);
+  const replacement = page.locator("#publish .fab-main-action");
+  for (const [i, width] of ["2px", "4px"].entries()) {
+    await modes.nth(i).click();
+    await modes.last().focus();
+    await page.keyboard.press(tabKey(page));
+    await expect(page.getByRole("button", { name: "Publishing actions" })).toBeFocused();
+    await expect(replacement).toHaveCSS("outline-width", width);
+    await expect(replacement).toHaveCSS("outline-offset", width);
+  }
+  await expect(replacement).not.toHaveClass(/outline-(offset-)?2\b/);
 });
 
 test("flower actions fan out within the frame and the decoration releases focus", async ({ page }) => {
@@ -93,6 +111,7 @@ test("flower actions fan out within the frame and the decoration releases focus"
 });
 
 test("a main action replaces close and reduced motion removes transitions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await openPreview(page, { component: "fab" }, "running");
   const dial = page.locator("#publish");
   const main = dial.locator(":scope > .fab-main-action:nth-child(2)");

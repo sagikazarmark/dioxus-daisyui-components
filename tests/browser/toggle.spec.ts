@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { computedStyle, expectAxisGrows, expectAxisVaries, openPreview } from "./preview";
+import { computedStyle, example, expectAxisGrows, expectAxisVaries, openPreview } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "toggle" });
@@ -33,6 +33,31 @@ test.describe("styling", () => {
 });
 
 test.describe("behaviour", () => {
+  test("releasing control restores the initial or last user choice", async ({ page }) => {
+    const panel = example(page, "ownership");
+    const first = panel.getByText("First", { exact: true });
+    const second = panel.getByText("Second", { exact: true });
+    const check = async (a: boolean, b: boolean, changes: number) => {
+      await expect(first).toHaveAttribute("aria-pressed", String(a));
+      await expect(second).toHaveAttribute("aria-pressed", String(b));
+      await expect(panel.locator("output")).toHaveText(`Changes: ${changes}`);
+    };
+    await check(true, false, 0);
+    await panel.getByText("Force off").click();
+    await check(false, false, 0);
+    await panel.getByText("Use fallback").click();
+    await check(true, false, 0);
+    await second.click();
+    await check(true, true, 1);
+    await panel.getByText("Force on").click();
+    await first.click();
+    await check(false, true, 2);
+    await panel.getByText("Force off").click();
+    await check(false, false, 2);
+    await panel.getByText("Use fallback").click();
+    await check(false, true, 2);
+  });
+
   const changes = (page: Page) => page.getByTestId("changes");
   const state = (page: Page) => page.getByTestId("state");
 

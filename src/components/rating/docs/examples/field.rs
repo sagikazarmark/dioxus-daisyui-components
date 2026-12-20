@@ -2,7 +2,8 @@ use dioxus::prelude::*;
 use dioxus_field::{Binding, FieldContext, FieldMetaValues, use_field_meta_state};
 
 use crate::components::field::{Field, FieldDescription};
-use crate::components::rating::{Rating, RatingOption};
+use crate::components::rating::Rating;
+use crate::examples::rating::overview::five_scores;
 
 /// Field supplies the name, required state, description and focus target.
 #[component]
@@ -18,14 +19,12 @@ pub fn Example() -> Element {
     let focus = context.focus_request();
 
     rsx! {
-        div { class: "grid gap-3",
+        form { class: "grid gap-3",
             Field { context,
                 span { id: "book-label", "Book score" }
                 Rating {
                     aria_labelledby: "book-label",
-                    options: (1..=5)
-                        .map(|n| RatingOption::new(n.to_string(), format!("{n} of 5")))
-                        .collect::<Vec<_>>(),
+                    options: five_scores(),
                 }
                 FieldDescription { "Choose a score from one to five." }
             }
@@ -37,7 +36,7 @@ pub fn Example() -> Element {
                 },
                 "Focus score"
             }
-            output { "Book: {score}" }
         }
+        output { "Book: {score}" }
     }
 }

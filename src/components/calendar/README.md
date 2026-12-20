@@ -8,11 +8,11 @@ role it is announced under are all the primitive's rather than reimplemented her
 [Live examples](https://daisyui-components.dioxus.cc/components/calendar) ·
 [their sources](docs/examples/)
 
-**daisyUI's own calendar CSS is unusable here, and ADR-0022 records why**: every rule in it names
-another library's markup: `.cally::part(day)` reaches into a web component's shadow tree, and the
-rest are `react-day-picker`'s and `pikaday`'s class names. So the days are `btn`, which is what
-daisyUI puts on a day cell everywhere it draws one itself, and everything around them is Tailwind
-utilities over daisyUI's own theme colours.
+**daisyUI's own calendar CSS is unusable here, and ADR-0022 records why**: every rule targets
+another library's markup. `.cally::part(day)` reaches into a web component's shadow tree;
+the other selectors belong to React DayPicker, Vanilla Calendar Pro and Pikaday.
+The days use `btn`, just as daisyUI does when it draws day cells itself. Everything around
+them uses Tailwind utilities over daisyUI's own theme colours.
 
 `Calendar` chooses one date and `RangeCalendar` chooses a run of them. They are one component
 rather than two because only the root differs: the primitive's day reads whichever calendar context
@@ -122,9 +122,9 @@ an axis value rather than something a caller draws.
 
 ## daisyUI classes deliberately not used
 
-- `cally`, `react-day-picker`, `pika-single` and everything under them: daisyUI's calendar
-  section in its entirety, which styles three JavaScript libraries' markup and reaches nothing
-  rendered from Rust (ADR-0022).
+- daisyUI's calendar selectors target Cally (`.cally`), React DayPicker (`.react-day-picker`),
+  Vanilla Calendar Pro (`.vc-arrow`) and legacy Pikaday markup (`.pika-single`). None matches
+  the Primitive's grid (ADR-0022).
 - `card`, `card-body`: the box daisyUI would draw around a panel. It brings a body element's
   padding rules with it and a calendar has no body; the box here is four utilities, all of them
   switchable off.

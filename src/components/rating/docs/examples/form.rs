@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 
-use crate::components::rating::{Rating, RatingOption};
+use crate::components::rating::Rating;
+use crate::examples::rating::overview::five_scores;
 
 /// Only the required group submits. The previous score is disabled.
 #[component]
@@ -22,9 +23,7 @@ pub fn Example() -> Element {
                 aria_labelledby: "quality-label",
                 required: true,
                 name: "quality",
-                options: (1..=5)
-                    .map(|n| RatingOption::new(n.to_string(), format!("{n} of 5")))
-                    .collect::<Vec<_>>(),
+                options: five_scores(),
             }
             span { "Previous score" }
             Rating {
@@ -32,12 +31,10 @@ pub fn Example() -> Element {
                 name: "previous",
                 disabled: true,
                 default_value: "4",
-                options: (1..=5)
-                    .map(|n| RatingOption::new(n.to_string(), format!("{n} of 5")))
-                    .collect::<Vec<_>>(),
+                options: five_scores(),
             }
             button { r#type: "submit", class: "btn btn-sm", "Submit review" }
-            output { "Submitted: {submitted}" }
         }
+        output { "Submitted: {submitted}" }
     }
 }

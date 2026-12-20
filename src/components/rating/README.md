@@ -24,6 +24,10 @@ Field-aware (`Binding<String>`). Explicit `binding` and `meta` win over Field
 Context, then standalone state seeded by `default_value`. An explicit `value` is
 the rendered source. Native change writes with User origin, calls `on_change`,
 then commits and calls `on_commit` once. Programmatic updates do neither.
+If the owner declines a selection or clear, the radios return to the rendered
+value without another write or Commit. A native form reset preserves that
+current value, including standalone changes. `default_value` seeds the Binding
+only at mount. Reset the owner's value explicitly to restore an earlier score.
 
 The group carries the Field id, ARIA and data attributes. Explicit name, disabled
 and required override metadata on the native controls. A focus request targets
