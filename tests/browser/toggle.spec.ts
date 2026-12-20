@@ -37,9 +37,9 @@ test.describe("behaviour", () => {
     const panel = example(page, "ownership");
     const first = panel.getByText("First", { exact: true });
     const second = panel.getByText("Second", { exact: true });
-    const check = async (a: boolean, b: boolean, changes: number) => {
-      await expect(first).toHaveAttribute("aria-pressed", String(a));
-      await expect(second).toHaveAttribute("aria-pressed", String(b));
+    const check = async (firstPressed: boolean, secondPressed: boolean, changes: number) => {
+      await expect(first).toHaveAttribute("aria-pressed", String(firstPressed));
+      await expect(second).toHaveAttribute("aria-pressed", String(secondPressed));
       await expect(panel.locator("output")).toHaveText(`Changes: ${changes}`);
     };
     await check(true, false, 0);

@@ -98,6 +98,11 @@ export function axis(page: Page, name: string): Locator {
   return page.locator(`[data-axis="${name}"] > *:not([aria-hidden="true"])`);
 }
 
+/** For a decorative Component the hidden children are the Axis values themselves. */
+export function decorativeAxis(page: Page, name: string): Locator {
+  return page.locator(`[data-decorative-axis="${name}"] > *`);
+}
+
 /**
  * The triggers the preview renders for an axis whose values cannot stand side
  * by side, one per value and in the same variant-list order.

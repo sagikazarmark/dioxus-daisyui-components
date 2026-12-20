@@ -64,7 +64,7 @@ pub fn SwapInput(
     /// Initial standalone checked state.
     #[props(default)]
     default_value: bool,
-    /// Initially show the mixed face on an unchecked input. Native activation clears it.
+    /// Start mixed if unchecked. Activation or a rendered `true` consumes this once.
     #[props(default)]
     default_indeterminate: bool,
     /// Called after the browser changes the checkbox.
@@ -88,6 +88,15 @@ pub fn SwapInput(
     let binding = use_binding(binding, default_value);
     let meta = use_field_meta(meta);
     let checked = value.unwrap_or(binding.read)();
+    // Unlike native activation, assigning checked doesn't clear indeterminate.
+    // Only the mount can set it; an owner update can only clear it.
+    let mut mixed_default = use_hook(|| CopyValue::new(default_indeterminate && !checked));
+    let clear_mixed = use_callback(move |()| set_indeterminate(uid, false));
+    if checked && mixed_default.take() {
+        // Capture this render. A parent effect can render false again before
+        // a reactive effect reads the latest checked value.
+        dioxus_core::queue_effect(move || clear_mixed.call(()));
+    }
     let meta_attributes = meta.attributes_for(
         &FieldControlOptions::new()
             .name(name.map(Rc::from))
@@ -120,18 +129,8 @@ pub fn SwapInput(
             value: form_value,
             onmounted: move |event| {
                 control.set(Some(event.data()));
-                // There is no HTML attribute for this one-shot DOM property.
-                if default_indeterminate && !checked {
-                    spawn(async move {
-                        let script = format!(
-                            r#"
-                            const input = document.querySelector('[data-swap-input="{uid}"]');
-                            if (input && !input.checked) input.indeterminate = true;
-                            dioxus.send(true);
-                            "#,
-                        );
-                        let _: Result<bool, _> = document::eval(&script).recv().await;
-                    });
+                if mixed_default() {
+                    set_indeterminate(uid, true);
                 }
             },
             onchange: move |event| {
@@ -155,6 +154,16 @@ pub fn SwapInput(
             ..merged,
         }
     }
+}
+
+// Dioxus 0.7 has no attribute for this DOM-only property.
+fn set_indeterminate(uid: usize, mixed: bool) {
+    document::eval(&format!(
+        r#"
+        const input = document.querySelector('[data-swap-input="{uid}"]');
+        if (input) input.indeterminate = {mixed} && !input.checked;
+        "#,
+    ));
 }
 
 /// Decorative faces for an external state owner, without a checkbox or label.

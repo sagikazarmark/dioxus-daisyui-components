@@ -9,8 +9,9 @@ role it is announced under are all the primitive's rather than reimplemented her
 [their sources](docs/examples/)
 
 **daisyUI's own calendar CSS is unusable here, and ADR-0022 records why**: every rule targets
-another library's markup. `.cally::part(day)` reaches into a web component's shadow tree;
-the other selectors belong to React DayPicker, Vanilla Calendar Pro and Pikaday.
+another library's markup. `.cally ::part(day)` reaches into a descendant web component's
+shadow tree. `.react-day-picker .rdp-selected` belongs to React DayPicker. The pinned
+stylesheet also targets Vanilla Calendar Pro and retains legacy Pikaday rules.
 The days use `btn`, just as daisyUI does when it draws day cells itself. Everything around
 them uses Tailwind utilities over daisyUI's own theme colours.
 

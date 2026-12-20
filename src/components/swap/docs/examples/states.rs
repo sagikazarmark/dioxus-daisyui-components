@@ -1,21 +1,27 @@
 use dioxus::prelude::*;
 
-use crate::components::swap::{Swap, SwapIndeterminate, SwapInput, SwapOff, SwapOn};
+use crate::components::swap::{Swap, SwapIndeterminate, SwapInput, SwapOff, SwapOn, SwapTransition};
 
-/// A disabled checkbox and a mixed checkbox that becomes binary on activation.
+/// A checked value takes precedence over the mixed default, even when disabled.
 #[component]
 pub fn Example() -> Element {
     rsx! {
         form { class: "flex gap-6",
-            Swap {
-                SwapInput {
-                    aria_label: "Locked",
-                    name: "locked",
-                    default_value: true,
-                    disabled: true,
+            div { "data-axis": "checked-transition", class: "flex gap-6",
+                for transition in SwapTransition::ALL.iter().copied() {
+                    Swap { transition,
+                        SwapInput {
+                            aria_label: "Locked {transition:?}",
+                            name: "locked",
+                            default_value: true,
+                            default_indeterminate: true,
+                            disabled: true,
+                        }
+                        SwapIndeterminate { "Mixed" }
+                        SwapOn { "Locked" }
+                        SwapOff { "Unlocked" }
+                    }
                 }
-                SwapOn { "Locked" }
-                SwapOff { "Unlocked" }
             }
             Swap {
                 SwapInput {
