@@ -82,6 +82,7 @@ struct ResolvedSliderRoot<T: 'static> {
     binding: Binding<T>,
     value: Memo<Option<T>>,
     disabled: bool,
+    name: Option<Rc<str>>,
     first_thumb: Signal<Option<Rc<MountedData>>>,
     second_thumb: Signal<Option<Rc<MountedData>>>,
     pointer_change_pending: Signal<bool>,
@@ -114,6 +115,7 @@ fn use_slider_root<T: Clone + PartialEq + 'static>(
         })
     });
     let resolved_disabled = props.disabled.unwrap_or_else(|| meta.disabled());
+    let name = props.name.map(Rc::from).or_else(|| meta.name());
     let mut disabled = use_signal(|| resolved_disabled);
     if *disabled.peek() != resolved_disabled {
         disabled.set(resolved_disabled);
@@ -164,7 +166,7 @@ fn use_slider_root<T: Clone + PartialEq + 'static>(
         &FieldControlOptions::new()
             .disabled(props.disabled)
             .required(props.required)
-            .name(props.name.map(Rc::from))
+            .name(name.clone())
             .surface(FieldSurface {
                 // Neither group nor slider supports aria-required. Field
                 // metadata still exposes data-required on the group.
@@ -227,6 +229,7 @@ fn use_slider_root<T: Clone + PartialEq + 'static>(
         binding,
         value: resolved_value,
         disabled: resolved_disabled,
+        name,
         first_thumb,
         second_thumb,
         pointer_change_pending,
@@ -544,7 +547,7 @@ pub fn SliderRoot(
     /// Whether the slider is disabled, which leaves it inert.
     #[props(default)]
     disabled: Option<bool>,
-    /// The Field name override. The `div[role=group]` root omits native names.
+    /// The native submission name. Defaults to Field metadata; `""` opts out.
     #[props(default)]
     name: Option<String>,
     /// Whether the slider runs across rather than down. The default repeats the
@@ -572,6 +575,7 @@ pub fn SliderRoot(
         binding,
         value: resolved_value,
         disabled: resolved_disabled,
+        name,
         first_thumb,
         second_thumb: _,
         mut pointer_change_pending,
@@ -619,6 +623,14 @@ pub fn SliderRoot(
             label,
             attributes: merged,
             {children}
+            if let Some(name) = name.filter(|n| !n.is_empty()) {
+                input {
+                    r#type: "hidden",
+                    name: "{name}",
+                    value: resolved_value().expect("resolved slider value is always set").to_string(),
+                    disabled: resolved_disabled,
+                }
+            }
         }
     }
 }
@@ -693,6 +705,7 @@ pub fn RangeSliderRoot(
         binding,
         value: resolved_value,
         disabled: resolved_disabled,
+        name: _,
         first_thumb,
         second_thumb,
         mut pointer_change_pending,
@@ -962,7 +975,7 @@ pub fn Slider(
     /// Whether the slider is disabled.
     #[props(default)]
     disabled: Option<bool>,
-    /// The Field name override. The `div[role=group]` root omits native names.
+    /// The native submission name. Defaults to Field metadata; `""` opts out.
     #[props(default)]
     name: Option<String>,
     /// Whether the slider runs across rather than down.
@@ -1071,7 +1084,7 @@ pub fn SliderField(
     /// Whether the slider is disabled.
     #[props(default)]
     disabled: Option<bool>,
-    /// The Field name override. The slider root omits native names.
+    /// The native submission name. Defaults to Field metadata; `""` opts out.
     #[props(default)]
     name: Option<String>,
     /// Whether the slider runs across rather than down.

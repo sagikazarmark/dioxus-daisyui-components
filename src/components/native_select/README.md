@@ -114,8 +114,8 @@ and a children-based `optgroup` form would hand the option-value strings back to
 reopening the mapping the closed prop exists to own. Custom row content and styled rows: an
 `option`'s rendering belongs to the browser. Typeahead across groups, a controlled open state,
 and popup placement axes: the popup is the browser's, so there is nothing to place or hold open.
-A form whose select needs any of these uses the listbox `Select` and carries the value in its
-own state.
+A form whose select needs any of these can use the listbox `Select` and supply its
+[`form_value` encoder](../select/#native-form-submission).
 
 **Multi-select is unshipped, no longer impossible.** The value contract is `Binding<Option<T>>`,
 single-select by construction. daisyUI's `.select[multiple]` rule now has the native element it

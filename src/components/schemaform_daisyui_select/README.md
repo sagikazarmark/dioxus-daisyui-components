@@ -39,8 +39,8 @@ select speaks.
 
 ## Deviations
 
-- **No native form participation.** The registry's compound `Select` renders no
-  hidden form participant, so a `daisyui:select` choice carries the control
+- **No native form participation.** This add-on supplies no `form_value`
+  encoder to `Select`, so a `daisyui:select` choice carries the control
   binding as the trigger's `name` but does not take part in native form
   submission. The native select and the radio group's hidden radios do.
 - **Late touched state.** The compound `Select` reports focus exit one task

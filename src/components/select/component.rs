@@ -313,7 +313,7 @@ struct SelectFieldMeta {
     meta: FieldMeta,
     required: Option<bool>,
     disabled: Option<bool>,
-    name: Option<String>,
+    name: Option<Rc<str>>,
 }
 
 /// The outer element of a select, carrying daisyUI's `dropdown` classes.
@@ -383,11 +383,12 @@ pub fn Select<T: Clone + PartialEq + 'static>(
     /// popup unopenable. Omission falls back to Field metadata.
     #[props(default)]
     disabled: Option<bool>,
-    /// The field name projected onto the trigger. Omission falls back to Field
-    /// metadata. This Compound widget has no hidden input and does not
-    /// participate in native form submission.
+    /// The name for the trigger and native submission. Defaults to Field metadata.
     #[props(default)]
     name: Option<String>,
+    /// Opt into native submission by encoding the selected value as a string.
+    /// No selection, no encoder, or no non-empty name means no form entry.
+    form_value: Option<Callback<T, String>>,
     /// Whether arrow-key navigation wraps around at the ends of the list. The
     /// default repeats the primitive's own, since a prop declared here has to
     /// carry one.
@@ -404,11 +405,12 @@ pub fn Select<T: Clone + PartialEq + 'static>(
     let binding = use_binding(binding, default_value.clone());
     let meta = use_field_meta(meta);
     let resolved_disabled = disabled.unwrap_or_else(|| meta.disabled());
+    let name = name.map(Rc::from).or_else(|| meta.name());
     let field_value = SelectFieldMeta {
         meta,
         required,
         disabled,
-        name,
+        name: name.clone(),
     };
     let mut field = use_context_provider(|| Signal::new(field_value.clone()));
     let field_changed = {
@@ -555,6 +557,16 @@ pub fn Select<T: Clone + PartialEq + 'static>(
             typeahead_timeout,
             attributes: merged,
             {children}
+            if let (Some(name), Some(encode)) = (name.filter(|n| !n.is_empty()), form_value) {
+                if let Some(value) = selected() {
+                    input {
+                        r#type: "hidden",
+                        name: "{name}",
+                        value: encode.call(value),
+                        disabled: resolved_disabled,
+                    }
+                }
+            }
         }
     }
 }
@@ -622,7 +634,7 @@ pub fn SelectTrigger(
         &FieldControlOptions::new()
             .disabled(field.disabled)
             .required(field.required)
-            .name(field.name.map(Rc::from))
+            .name(field.name)
             .surface(FieldSurface {
                 required: AttributeSurface::Omit,
                 disabled: AttributeSurface::Native,

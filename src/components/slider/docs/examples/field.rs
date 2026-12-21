@@ -37,7 +37,7 @@ pub fn Example() -> Element {
     let span_focus = span_context.focus_request();
 
     rsx! {
-        div { class: "grid max-w-md gap-8",
+        form { class: "grid max-w-md gap-8",
             SliderField {
                 context: volume_context,
                 label: "Volume (required)",

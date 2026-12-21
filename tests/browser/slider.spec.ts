@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { computedStyle, expectGrows, expectVaries, openPreview } from "./preview";
+import { computedStyle, example, expectGrows, expectVaries, openPreview } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "slider" });
@@ -455,7 +455,10 @@ test("SliderField composes generated relationships and forwards appearances", as
   const sliderRoot = page.getByTestId("field-aware-slider");
   const sliderThumb = sliderRoot.getByRole("slider");
   const parts = await fieldParts(page, sliderRoot);
+  const form = example(page, "field").locator("form");
+  const entries = () => form.evaluate((node: HTMLFormElement) => [...new FormData(node)]);
 
+  expect(await entries()).toEqual([["volume", "35"]]);
   await expect(parts.label).toHaveText("Volume (required)");
   await expect(parts.label).toHaveAttribute("for", parts.controlId);
   await expect(parts.description).toHaveText("Set the playback volume.");
@@ -493,9 +496,36 @@ test("SliderField composes generated relationships and forwards appearances", as
   await expect(page.getByTestId("field-aware-slider-value")).toHaveText(
     "Current value: 36",
   );
+  expect(await entries()).toEqual([["volume", "36"]]);
 
   await page.locator("#focus-field-aware-slider").click();
   await expect(sliderThumb).toBeFocused();
+});
+
+test("FormData follows the accepted single-thumb value under the explicit name", async ({ page }) => {
+  const form = example(page, "form").locator("form");
+  const entries = () => form.evaluate((node: HTMLFormElement) => [...new FormData(node)]);
+  const thumb = form.getByRole("slider");
+  expect(await entries()).toEqual([["playback_speed", "1.75"]]);
+
+  await thumb.focus();
+  await page.keyboard.down("ArrowRight");
+  await expect.poll(entries).toEqual([["playback_speed", "2"]]);
+  await expect(form.locator("output")).toHaveText("2× · Commits: 0");
+  await page.keyboard.up("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(form.locator("output")).toHaveText("2× · Commits: 2");
+  expect(await entries()).toEqual([["playback_speed", "2"]]);
+
+  await form.getByRole("button", { name: "Normal speed" }).click();
+  await expect.poll(entries).toEqual([["playback_speed", "1"]]);
+  await expect(form.locator("output")).toHaveText("1× · Commits: 2");
+  await form.getByRole("button", { name: "Disable" }).click();
+  await expect.poll(entries).toEqual([]);
+  await form.getByRole("button", { name: "Enable" }).click();
+  await expect.poll(entries).toEqual([["playback_speed", "1"]]);
+  await form.getByRole("checkbox").uncheck();
+  await expect.poll(entries).toEqual([]);
 });
 
 test("RangeSliderField labels both thumbs and preserves Field behaviour", async ({ page }) => {

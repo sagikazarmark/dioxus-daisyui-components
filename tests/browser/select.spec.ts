@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import {
   computedStyle,
+  example,
   expectGrows,
   expectVaries,
   openPreview,
@@ -661,7 +662,10 @@ test("resolves Field Context on the trigger with binding, invalid paint, parts, 
   const fieldSelect = page.locator("#field-aware-select");
   const fieldRoot = fieldSelect.locator("..");
   const focusExits = page.getByTestId("field-aware-select-focus-exits");
+  const form = example(page, "field").locator("form");
+  const entries = () => form.evaluate((node: HTMLFormElement) => [...new FormData(node)]);
 
+  expect(await entries()).toEqual([]);
   await expect(fieldSelect).toHaveAttribute("name", "fruit");
   await expect(fieldSelect).not.toHaveAttribute("required");
   await expect(fieldSelect).not.toHaveAttribute("aria-required");
@@ -683,9 +687,43 @@ test("resolves Field Context on the trigger with binding, invalid paint, parts, 
   await expect(page.getByTestId("field-aware-select-value")).toHaveText(
     "Current value: Cherry",
   );
+  expect(await entries()).toEqual([["fruit", "Cherry"]]);
 
   await page.locator("#focus-field-aware-select").click();
   await expect(fieldSelect).toBeFocused();
+});
+
+test("FormData encodes only the accepted selection under the explicit name", async ({ page }) => {
+  const form = example(page, "form").locator("form");
+  const entries = () => form.evaluate((node: HTMLFormElement) => [...new FormData(node)]);
+  const trigger = form.getByRole("button", { name: "Delivery" });
+  const pick = async (name: string) => {
+    await trigger.click();
+    await form.getByRole("option", { name }).click();
+  };
+
+  expect(await entries()).toEqual([]);
+  await pick("Express");
+  await expect.poll(entries).toEqual([["delivery_days", "2"]]);
+  await pick("Overnight");
+  await expect(form.locator("output")).toHaveText("Commits: 2");
+  await expect(trigger).toHaveText("Express");
+  expect(await entries()).toEqual([["delivery_days", "2"]]);
+
+  await form.getByRole("button", { name: "Disable" }).click();
+  await expect.poll(entries).toEqual([]);
+  await form.getByRole("button", { name: "Enable" }).click();
+  await expect.poll(entries).toEqual([["delivery_days", "2"]]);
+  const include = form.getByRole("checkbox");
+  await include.uncheck();
+  await expect.poll(entries).toEqual([]);
+  await include.check();
+  await expect.poll(entries).toEqual([["delivery_days", "2"]]);
+  await pick("Standard");
+  await expect.poll(entries).toEqual([["delivery_days", "5"]]);
+  await form.getByRole("button", { name: "Clear" }).click();
+  await expect.poll(entries).toEqual([]);
+  await expect(form.locator("output")).toHaveText("Commits: 3");
 });
 
 test.fail(
