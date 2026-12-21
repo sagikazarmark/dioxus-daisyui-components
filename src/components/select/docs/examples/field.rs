@@ -28,20 +28,23 @@ pub fn Example() -> Element {
     let selected = value().unwrap_or_else(|| String::from("nothing"));
 
     rsx! {
-        Field { context, class: "max-w-sm",
-            FieldLabel { "Fruit" }
-            Select::<String> {
-                SelectTrigger {
-                    SelectValue { placeholder: "Pick a fruit" }
+        form {
+            Field { context, class: "max-w-sm",
+                FieldLabel { "Fruit" }
+                Select::<String> {
+                    form_value: |fruit| fruit,
+                    SelectTrigger {
+                        SelectValue { placeholder: "Pick a fruit" }
+                    }
+                    SelectList {
+                        Options {}
+                    }
                 }
-                SelectList {
-                    Options {}
+                FieldDescription {
+                    "Choose one fruit for the release basket."
                 }
+                FieldError {}
             }
-            FieldDescription {
-                "Choose one fruit for the release basket."
-            }
-            FieldError {}
         }
         button {
             id: "focus-field-aware-select",

@@ -134,9 +134,8 @@ Focus Exit infers form touched, blurred, validation, or other form-library seman
 `meta.attributes_for(...)` lands on the trigger button because that is the interactive control and
 the element Field focus requests reach. Its surface emits native `disabled` and `name`, but omits
 required and validity attributes unsupported on `role=button`; the corresponding `data-*` state
-still paints and reports metadata. No metadata attributes land on the outer `dropdown` div. There
-is no second form-participation element: the primitive renders no hidden input, so this Select still
-does not submit a native form value. Explicit root `required`, `disabled`, and `name` props override
+still paints and reports metadata. No metadata attributes land on the outer `dropdown` div.
+Explicit root `required`, `disabled`, and `name` props override
 metadata, and caller attributes on `SelectTrigger` override matching metadata attributes while
 classes concatenate.
 
@@ -144,6 +143,24 @@ The resolved Field focus request calls `set_focus` on the trigger handle capture
 Attributes passed to `Select` continue to spread onto the outer dropdown, while attributes passed
 to `SelectTrigger` spread onto the control. `data-select-focus-scope` is reserved for the generated
 locator used to verify focus after the Primitive removes popup content.
+
+## Native form submission
+
+Inside a `form`, opt in on `Select` with `name` and `form_value: Callback<T, String>`.
+The [delivery Example](docs/examples/form.rs) uses `form_value: |days: u32| days.to_string()`
+so choosing “Express” submits `delivery_days=2`. For `String` values, the
+[Field Example](docs/examples/field.rs) uses `form_value: |fruit| fruit` and takes the name
+from Field metadata.
+
+The encoder receives the current `Some` value, independent of the option's label and index.
+Its result, even `""`, goes into one hidden input. `None` contributes no entry. The input
+follows the rendered value, so external changes count and declined picks do not. A disabled
+Select or one without a non-empty name contributes nothing. Set `name` on `Select` to override
+Field metadata; attributes on `SelectTrigger` affect only the button.
+
+If you already supply a hidden input, omit `form_value` to keep that input as the only source.
+The hidden input does not enforce `required` or reset the Binding on a native form reset.
+Use [`NativeSelect`](../native_select/) for browser constraint validation.
 
 ## State bridging
 
@@ -287,12 +304,6 @@ attribute list and land on the same element; declaring them here would offer a s
 set one attribute, and the primitive spreads the attribute list last, so the two would not even
 agree on a winner. Every other part in the registry treats an ARIA attribute the same way; these
 two are called out only because the primitive names them.
-
-**Field metadata does not add native form participation.** `Select` accepts `name` and `required`
-so explicit values can override Field metadata. The trigger button can carry `name`, but its
-`role=button` supports neither native nor ARIA required state, so required is exposed only through
-`data-required`. The primitive still renders no hidden input. A form that needs the selected value
-carries it in its own state.
 
 **The primitive's `on_value_change` is exposed as `on_change`.** This is a deliberate breaking
 rename for the Registry's Binding trio at version `0.0.0`. The wrapper calls `on_commit` in the same

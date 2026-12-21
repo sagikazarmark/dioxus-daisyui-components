@@ -27,5 +27,9 @@ dioxus_registry_preview::component! {
             title: "Your own classes",
             description: "A caller's classes join the root's own, and the parts are how a handle is redrawn.",
         },
+        form {
+            title: "Native form submission",
+            description: "Submit the playback speed. The owner declines speeds above 2× and can restore normal speed.",
+        },
     },
 }

@@ -85,6 +85,22 @@ start thumb for `RangeSlider`.
 The installable Slider Component revision-pins the Field Component it composes, so installing
 Slider also installs the matching Field parts required by `SliderField` and `RangeSliderField`.
 
+## Native form submission
+
+Inside a `form`, a named `SliderRoot`, `Slider`, or `SliderField` submits one hidden input.
+The [playback speed Example](docs/examples/form.rs) starts at `playback_speed=1.75`.
+The string is the rendered `f64`'s `to_string()`, without a label or unit. It follows
+accepted changes as the thumb moves, before release, and external updates. A declined
+change leaves the submitted value alone.
+
+An explicit `name` wins over Field metadata. Disabled sliders and sliders without a non-empty
+name contribute nothing. If you already supply a hidden input, remove it or set `name: ""`
+on the slider to suppress its entry even inside a named Field.
+
+The hidden input does not enforce `required` or reset the Binding on a native form reset.
+Two-thumb `RangeSlider` values have no built-in form encoding; supply your own inputs for
+the two endpoints. The [Field Example](docs/examples/field.rs) submits only `volume`.
+
 ## State bridging
 
 There is no value state to bridge. A slider is never open, checked or selected. Its value is a
@@ -173,7 +189,7 @@ keeps one same-name listener per element, so the forwarded mount listeners repla
 listeners. The wrapper repeats the Primitive's focus move after each value change, targeting the
 thumb whose value changed; Field requests separately target thumb `0`.
 
-**The control is four elements, where daisyUI's is one.** The primitive renders
+**The visible control is four elements, where daisyUI's is one.** The primitive renders
 `div[role=group] > track > range + thumb`, and it has to: a native input has no elements inside
 it, so it could not carry two thumbs, could not report which one is being dragged, and could not
 give the handle a `role="slider"` of its own to be named and moved by the keyboard. ADR-0016 is
@@ -218,10 +234,6 @@ announced disabled and sequential keyboard navigation passes it over like a nati
 **The fill does not animate.** daisyUI's native fill does not either (it is a box shadow that
 follows the thumb) and the registry adds no animation of its own. A caller who wants one adds a
 transition utility.
-
-**A slider is not a form control.** There is no hidden input, and the `div[role=group]` root omits
-the Field name because a native name does not apply there. Its value reaches an app through
-`on_change`. That is the primitive's shape rather than this component's.
 
 ## daisyUI classes deliberately not used
 

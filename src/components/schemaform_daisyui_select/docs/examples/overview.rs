@@ -28,8 +28,7 @@ const UI_SCHEMA: &str = r##"{
 /// The `daisyui:select` widget symbol, registered by the add-on in `addons`.
 ///
 /// The trigger carries the control's id and name and shows the selected option's label; the
-/// listbox offers every option. Unlike the native select, the compound select takes no part in
-/// native form submission.
+/// listbox offers every option. This add-on does not opt into native form submission.
 #[component]
 pub fn Example() -> Element {
     let definition = use_hook(|| definition(SCHEMA, Some(UI_SCHEMA)));

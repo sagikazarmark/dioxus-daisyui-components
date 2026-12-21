@@ -38,5 +38,9 @@ dioxus_registry_preview::component! {
             title: "Field Context",
             description: "A Binding and Field metadata drive the select through its root and trigger parts.",
         },
+        form {
+            title: "Native form submission",
+            description: "Submit the delivery time in days. The owner declines overnight delivery and can clear the selection.",
+        },
     },
 }
