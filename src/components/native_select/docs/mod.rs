@@ -18,7 +18,11 @@ dioxus_registry_preview::component! {
         },
         controlled {
             title: "Controlled value",
-            description: "A controlled select follows external writes, before and after the user picks.",
+            description: "Lock the flavor to decline a pick, or change it externally. The form submits the controlled value.",
+        },
+        presets {
+            title: "Clearing a preset",
+            description: "Pick Front, press F2 to switch to a free view, then pick Front again. Setting the selection to None restores the placeholder without a change or commit.",
         },
         customization {
             title: "Your own classes and attributes",

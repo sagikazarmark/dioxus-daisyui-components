@@ -3,7 +3,7 @@ use std::{cell::Cell, rc::Rc};
 use dioxus::prelude::*;
 use dioxus_field::{
     Binding, ChangeOrigin,
-    testing::{FocusExitOrderProbe, FocusExitProbe},
+    testing::{ChangeOriginProbe, FocusExitOrderProbe, FocusExitProbe},
 };
 use dioxus_html::SerializedFocusData;
 
@@ -321,12 +321,13 @@ fn changed_focus_session_reports_binding_then_direct_focus_exit_once() {
         probe: FocusExitOrderProbe::new(),
         direct_calls: Rc::new(Cell::new(0)),
     };
-    let dom = focus_exit_dom(harness.clone());
+    let mut dom = focus_exit_dom(harness.clone());
 
     dom.dispatch("focusin", SerializedFocusData::default());
     dispatch_input_event(&dom, "input", "1");
     dispatch_input_event(&dom, "change", "1");
     dom.dispatch("focusout", SerializedFocusData::default());
+    dom.render_reactive_updates();
 
     harness.probe.assert_write_and_commit_before_focus_exit();
     assert_eq!(harness.direct_calls.get(), 1);
@@ -339,14 +340,39 @@ fn unchanged_focus_session_reports_focus_exit_without_commit() {
         binding_commits: Rc::new(Cell::new(0)),
         prop_commits: Rc::new(Cell::new(0)),
     };
-    let dom = unchanged_focus_exit_dom(harness.clone());
+    let mut dom = unchanged_focus_exit_dom(harness.clone());
 
     dom.dispatch("focusin", SerializedFocusData::default());
     dom.dispatch("focusout", SerializedFocusData::default());
+    dom.dispatch("focusin", SerializedFocusData::default());
+    dom.render_reactive_updates();
+    harness.binding_probe.assert_no_focus_exit();
+
+    dom.dispatch("focusout", SerializedFocusData::default());
+    dom.render_reactive_updates();
 
     assert_eq!(harness.binding_commits.get(), 0);
     assert_eq!(harness.prop_commits.get(), 0);
     harness.binding_probe.assert_focus_exit_once();
+}
+
+#[test]
+fn declined_binding_write_reasserts_the_live_selection() {
+    let changes = ChangeOriginProbe::new();
+    let mut dom = resolution_dom(ResolutionHarness {
+        source: ResolutionSource::Explicit,
+        explicit_changes: changes.clone(),
+        context_changes: ChangeOriginProbe::new(),
+    });
+    dom.render_reactive_updates();
+    // Observe only writes after the browser moved the selection away from "0".
+    dom.attributes = ControlAttributes::default();
+    dispatch_input_event(&dom, "input", "2");
+    dispatch_input_event(&dom, "change", "2");
+    dom.render_reactive_updates();
+
+    assert_eq!(dom.attributes.get("value"), Some("0"));
+    changes.assert_writes(&[(Some("explicit change".to_owned()), ChangeOrigin::User)]);
 }
 
 #[test]

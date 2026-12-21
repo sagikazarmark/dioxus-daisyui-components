@@ -2,10 +2,12 @@ import { expect, test } from "@playwright/test";
 
 import {
   axis,
+  example,
   expectAxisGrows,
   expectAxisVaries,
   expectVaries,
   openPreview,
+  tabKey,
 } from "./preview";
 
 test.beforeEach(async ({ page }) => {
@@ -93,6 +95,56 @@ test("a controlled select follows external writes after a user pick", async ({ p
   await expect(page.getByTestId("controlled-native-select-value")).toHaveText('Some("cherry")');
 });
 
+test("a declined pick restores the controlled option and submitted value", async ({ page, browserName }) => {
+  const form = example(page, "controlled").locator("form");
+  const select = form.locator("select");
+  const lock = form.getByRole("button", { name: "Lock flavor" });
+  for (const [i, flavor] of ["lemon", "orange"].entries()) {
+    await lock.click();
+    await select.focus();
+    if (browserName === "chromium") {
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("Enter");
+    } else {
+      await select.selectOption("0");
+    }
+
+    await expect(page.getByTestId("native-select-changes")).toHaveText(String(i + 1));
+    await expect(page.getByTestId("native-select-commits")).toHaveText(String(i + 1));
+    await expect(page.getByTestId("controlled-native-select-value")).toHaveText(`Some("${flavor}")`);
+    const value = flavor === "lemon" ? "1" : "0";
+    await expect(select).toHaveValue(value);
+    await expect(select).toBeFocused();
+    expect(await form.evaluate((node: HTMLFormElement) => new FormData(node).get("flavor"))).toBe(value);
+  }
+});
+
+test("clearing a preset externally allows the same pick again", async ({ page, browserName }) => {
+  const panel = example(page, "presets");
+  const select = panel.locator("select");
+  const output = panel.locator("output");
+  await select.focus();
+  for (const count of [1, 2]) {
+    if (count === 2) {
+      await page.keyboard.press("F2");
+      await expect(select).toHaveValue("");
+      await expect(select.locator("option:checked")).toHaveText("View");
+      await expect(output).toHaveText("View: Free · changes: 1 · commits: 1");
+      await expect(select).toBeFocused();
+    }
+    if (browserName === "chromium") {
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Enter");
+    } else {
+      await select.selectOption("0");
+    }
+    await expect(output).toHaveText(`View: Front · changes: ${count} · commits: ${count}`);
+    await expect(select).toHaveValue("0");
+    await expect(select).toBeFocused();
+  }
+});
+
 test("the placeholder is a disabled first option selected while the value is None", async ({ page }) => {
   const empty = page.locator("#placeholder-empty");
   const placeholder = empty.locator("option").first();
@@ -150,6 +202,34 @@ test("changed and unchanged focus sessions commit and focus-exit exactly once", 
   await expect(commits).toHaveText("1");
   await expect(focusExits).toHaveText("2");
 });
+
+for (const action of ["confirm", "cancel"]) {
+  test(`base-select: ${action} stays inside the focus scope until Tab`, async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "Chromium moves DOM focus into the base-select picker");
+    const select = page.locator("#form-native-select");
+    const exits = async (count: string) => {
+      await expect(page.getByTestId("form-native-select-binding-exits")).toHaveText(count);
+      await expect(page.getByTestId("form-native-select-focus-exits")).toHaveText(count);
+    };
+    await expect(select).toHaveCSS("appearance", "base-select");
+    await select.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(select.locator("option:focus")).toHaveText("Pending");
+    await exits("0");
+    if (action === "cancel") {
+      await page.keyboard.press("ArrowDown");
+      await expect(select.locator("option:focus")).toHaveText("Active");
+      await exits("0");
+    }
+    await page.keyboard.press(action === "confirm" ? "Enter" : "Escape");
+    await expect(select).toBeFocused();
+    await exits("0");
+    await page.keyboard.press(tabKey(page));
+    await expect(page.locator("#form-positional-native-select")).toBeFocused();
+    await exits("1");
+    await expect(page.getByTestId("form-native-select-commits")).toHaveText(action === "confirm" ? "1" : "0");
+  });
+}
 
 test("the native disabled attribute is the state daisyUI styles", async ({ page }) => {
   const enabled = page.locator("#enabled-native-select");
