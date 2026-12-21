@@ -2,18 +2,19 @@ use dioxus::prelude::*;
 
 use crate::components::native_select::{NativeSelect, NativeSelectOption};
 
-/// A controlled select renders the value the caller holds, and keeps following
-/// external writes after the user has picked.
+/// Lock the flavor to decline user picks. The form still submits the owner's value.
 #[component]
 pub fn Example() -> Element {
     let mut value: Signal<Option<String>> = use_signal(|| Some(String::from("lemon")));
+    let mut locked = use_signal(|| false);
     let mut changes = use_signal(|| 0_u32);
     let mut commits = use_signal(|| 0_u32);
 
     rsx! {
-        div { class: "flex flex-wrap items-center gap-2",
+        form { class: "flex flex-wrap items-center gap-2",
             NativeSelect {
                 id: "controlled-native-select",
+                name: "flavor",
                 aria_label: "Controlled flavor",
                 placeholder: "Pick a flavor",
                 value: ReadSignal::from(value),
@@ -23,10 +24,19 @@ pub fn Example() -> Element {
                     NativeSelectOption::new(String::from("cherry"), "Cherry"),
                 ],
                 on_change: move |next| {
-                    value.set(next);
+                    if !locked() {
+                        value.set(next);
+                    }
                     changes += 1;
                 },
                 on_commit: move |()| commits += 1,
+            }
+            button {
+                r#type: "button",
+                class: "btn btn-sm",
+                aria_pressed: locked(),
+                onclick: move |_| locked.toggle(),
+                "Lock flavor"
             }
             button {
                 id: "select-cherry-externally",
@@ -38,8 +48,16 @@ pub fn Example() -> Element {
             output { "data-testid": "controlled-native-select-value",
                 {format!("{:?}", value())}
             }
-            output { "data-testid": "native-select-changes", "{changes}" }
-            output { "data-testid": "native-select-commits", "{commits}" }
+            Counts { changes, commits }
         }
+    }
+}
+
+// Keep the owner idle when a pick is declined.
+#[component]
+fn Counts(changes: Signal<u32>, commits: Signal<u32>) -> Element {
+    rsx! {
+        span { "Changes: " output { "data-testid": "native-select-changes", "{changes}" } }
+        span { "Commits: " output { "data-testid": "native-select-commits", "{commits}" } }
     }
 }

@@ -52,13 +52,16 @@ lower-level trio remains available: `value: Option<ReadSignal<Option<T>>>` can o
 rendered Binding value, `on_change` observes each successful option selection, and `on_commit`
 observes that selection as a completed interaction unit. A native select fires `input` and
 `change` together on each pick, so change and Commit have the same cadence — the same boundary
-the listbox `Select` records.
+the listbox `Select` records. If the owner declines a pick by keeping its previous value, the
+select restores that value for display and native submission without another change or Commit.
+An external write of `None` restores the placeholder silently, so the same preset can be picked
+again after the state it represents changes elsewhere.
 
-Focus Exit is independent, and the complete logical focus scope is the native select itself: the
-browser owns picker focus end to end, so opening and closing the native popup never reports an
-exit. One confirmed departure calls `Binding::focus_exit()` and then the optional
-dependency-free `on_focus_exit` prop. Neither Commit nor Focus Exit infers form touched,
-blurred, validation, or other form-library semantics.
+Focus Exit is independent. The native select and its options form one focus scope. With
+`appearance: base-select`, the browser can focus individual options, so a `focusin` within
+that scope cancels a pending exit. One confirmed departure calls `Binding::focus_exit()` and
+then the optional dependency-free `on_focus_exit` prop. Neither Commit nor Focus Exit infers
+form touched, blurred, validation, or other form-library semantics.
 
 Field metadata lands on the real `<select>` through the full native surface: `id`, `name`,
 native `required` and `disabled`, `aria-invalid`, `aria-errormessage`, `aria-describedby`, and
