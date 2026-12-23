@@ -1,29 +1,22 @@
-# DaisyUI Components for Dioxus
+# daisyUI components for Dioxus
 
-A `dx components` registry of Dioxus components that apply [daisyUI][daisyui] class names to
-[`dioxus-primitives`][primitives] behaviour, native browser behaviour, or presentational markup.
+[![CI](https://img.shields.io/github/actions/workflow/status/sagikazarmark/dioxus-daisyui-components/ci.yaml?style=flat-square&label=CI)](https://github.com/sagikazarmark/dioxus-daisyui-components/actions/workflows/ci.yaml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/sagikazarmark/dioxus-daisyui-components/badge?style=flat-square)](https://securityscorecards.dev/viewer/?uri=github.com/sagikazarmark/dioxus-daisyui-components)
 
-A component is copied into your own source tree, where it emits daisyUI class names and nothing
-else. Your app supplies Tailwind and daisyUI; the registry ships no CSS, defines no theme, and
-adds no styling layer of its own, so your `[data-theme]` restyles everything at once.
+**Build Dioxus web apps with [daisyUI](https://daisyui.com) components you can edit in your own source tree.**
 
-[primitives]: https://github.com/DioxusLabs/components
-[daisyui]: https://daisyui.com
+Use `dx components add` to copy only the components you need from the Git registry.
+Your app supplies Tailwind CSS and daisyUI. The registry ships no stylesheet or theme,
+so changing `data-theme` restyles the components along with the rest of your app.
 
-## Supported targets
+[Live demo](https://daisyui-components.dioxus.cc) · [Examples](https://daisyui-components.dioxus.cc/components) · [Documentation](#documentation)
 
-Components support **browser CSR**. **Desktop/WebView support is pending manual verification**:
-the demo builds natively and shares the browser code paths, but its first interactive smoke
-run is outstanding. DOM operations use Dioxus's `document::eval` or `MountedData`, which both
-renderers provide.
+## Features
 
-| Target | Evidence |
-| --- | --- |
-| Browser CSR | Automated Playwright interaction and axe accessibility checks on Chromium, Firefox and WebKit; screenshot comparisons on Chromium. |
-| Desktop/WebView — pending verification | Native build verified; interactive behavior awaits manual smoke checks, recorded per OS and WebView in the [desktop checklist](docs/desktop-smoke.md). There is no automated desktop run and no desktop screenshot diff. |
-
-Native compilation checks that components build on the host; it does not establish WebView
-interaction behavior. The checklist records that evidence separately from browser results.
+- 🎨 **Typed styling** — Combine color and size props with your own Tailwind classes.
+- ⌨️ **Keyboard interaction** — Use dialogs and menus with focus management from [`dioxus-primitives`](https://github.com/DioxusLabs/components).
+- 📝 **Native controls** — Keep browser editing, validation and form submission for inputs and textareas.
+- 🧩 **Composable forms** — Connect controls to labels, descriptions and errors, or render a form from a schema.
 
 ## Setup
 
@@ -142,10 +135,6 @@ rsx! {
     Button { class: "w-full", id: "save", "Save" }
 }
 ```
-
-Each component has a `README.md` in this repository recording how it bridges state to daisyUI's
-selectors, or why there is no state to bridge, and which daisyUI classes it deliberately does not
-use. GitHub renders that documentation when browsing the component's directory.
 
 ## Development
 
@@ -325,12 +314,39 @@ Each deployment job authenticates through Cloudflare STS with GitHub OIDC and ru
 [daisyui-components.dioxus.cc](https://daisyui-components.dioxus.cc). Same-repository pull
 requests opened by a person get a `pr-<number>` preview and a comment with the deployment links.
 
+## Documentation
+
+| I want to… | Start here |
+|---|---|
+| Find a component and try its props | [Interactive catalog](https://daisyui-components.dioxus.cc/components) |
+| Understand how state maps to daisyUI selectors and which classes are omitted | [Component READMEs](src/components/), for example [Dialog](src/components/dialog/README.md) |
+| Compare the registry with upstream daisyUI | [Coverage and differences](docs/daisyui-coverage.md) |
+| Use the whole library instead of copying components | [Cargo library consumption](#cargo-library-consumption) |
+
+## Platform support
+
+| Platform | Support | Notes |
+|---|---|---|
+| Web (client-side WASM) | Supported | Playwright interaction and axe accessibility checks cover Chromium, Firefox and WebKit. Screenshot comparisons run on Chromium only. |
+| Desktop (WebView) | Unverified | The demo has built natively on Linux. Interactive checks are still pending for each OS and WebView. See the [desktop smoke checklist](docs/desktop-smoke.md). |
+
+Both renderers provide `document::eval` and `MountedData` for DOM access. A native build
+or a Playwright WebKit run does not verify desktop interaction. There are no automated
+desktop tests or desktop screenshot comparisons.
+
+## Related projects
+
+| Project | Description |
+|---|---|
+| [`dioxus-field`](https://github.com/sagikazarmark/dioxus-field) | Supplies the bindings and accessibility metadata used by [`Field`](src/components/field/README.md) and its controls. |
+| [Schemaform](https://github.com/sagikazarmark/schemaform) | Render schema-driven forms with the registry's [`schemaform_daisyui`](src/components/schemaform_daisyui/README.md) widgets and add-ons. |
+
 ## License
 
 Licensed under either of
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <http://www.apache.org/licenses/LICENSE-2.0>)
-- MIT license ([LICENSE-MIT](LICENSE-MIT) or <http://opensource.org/licenses/MIT>)
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
 
 at your option.
 
