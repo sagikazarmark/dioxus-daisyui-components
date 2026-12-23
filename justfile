@@ -2,7 +2,7 @@ set lazy
 set default-list
 set ignore-comments
 
-# The demo app: `just demo <recipe>`, or `just <recipe>` in demo/.
+# The demo app: `just demo <recipe>`.
 mod demo
 
 # The URL a Component dependency on this Registry names.

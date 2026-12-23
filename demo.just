@@ -2,9 +2,6 @@ set lazy
 set default-list
 set ignore-comments
 
-# The demo binary and stylesheet belong to the root Cargo package.
-set working-directory := '..'
-
 [private]
 install:
     npm ci --ignore-scripts

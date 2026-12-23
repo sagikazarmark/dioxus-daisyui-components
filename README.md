@@ -161,9 +161,9 @@ devenv up demo:serve
 ```
 
 This builds the stylesheet before starting the `demo:assets` watcher and `demo:serve`
-([`demo/_devenv.nix`](demo/_devenv.nix)). The server gets the first available port from
-8080 up. To run these steps by hand, run `just demo build-assets`, then `just demo watch-assets`
-and `just demo serve` in separate terminals. Inside `demo/`, omit the `demo` prefix.
+([`devenv.nix`](devenv.nix)). The server gets the first available port from 8080 up.
+To run the [demo recipes](demo.just) by hand, run `just demo build-assets`, then
+`just demo watch-assets` and `just demo serve` in separate terminals.
 
 For a desktop window, install the [Dioxus desktop prerequisites](https://dioxuslabs.com/learn/0.7/getting_started/)
 for your OS, then run:
