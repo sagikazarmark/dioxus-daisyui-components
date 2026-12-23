@@ -1,5 +1,5 @@
 {
-  "name": "preview",
+  "name": "demo",
   "type": "module",
   "private": true,
   "devDependencies": {

@@ -15,7 +15,8 @@ target/
 # Node
 node_modules/
 
-# Preview builds and local Cloudflare state
+# Demo builds and local Cloudflare state
+/demo/build/
 /.cloudflare/
 /dist/
 /.wrangler/

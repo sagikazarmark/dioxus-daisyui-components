@@ -102,8 +102,7 @@ fi
 target_root="${CARGO_TARGET_DIR:-$registry_root/target}"
 head_target_root="$target_root/render-head-target"
 base_target_root="$target_root/render-base-target"
-head_dist="$head_target_root/dx/preview/release/web/public"
-base_head_dist="$base_target_root/dx/preview/release/web/public"
+head_dist="$head_target_root/dx/demo/release/web/public"
 base_tree="$registry_root/target/render-base"
 
 # Base and change use separate target directories. A shared Cargo target can
@@ -129,13 +128,14 @@ container_dist() {
 # `set -e` can see, and the run would go on to serve nothing.
 head_dist_in_container=$(container_dist "$head_dist")
 
-build_preview() {
+build_demo() {
+    local binary=$1
     # Older base commits used dx's built-in tailwind.css support.
     npm ci --ignore-scripts --no-audit --no-fund
     if [[ -f style.css ]]; then
         npm exec -- tailwindcss -i style.css -o assets/style.css --minify
     fi
-    dx build --package dioxus-daisyui-components --bin preview --features preview --platform web --release
+    dx build --package dioxus-daisyui-components --bin "$binary" --features "$binary" --platform web --release
 }
 
 if [[ -n "$reuse" ]]; then
@@ -162,6 +162,13 @@ else
     discard_base_tree
     git worktree add --detach "$base_tree" "$base_ref" >/dev/null
 
+    # Older revisions called the demo binary and its Cargo feature "preview".
+    base_binary=demo
+    if [[ -f "$base_tree/src/preview/main.rs" ]]; then
+        base_binary=preview
+    fi
+    base_head_dist="$base_target_root/dx/$base_binary/release/web/public"
+
     # Laid down before the build so that what the build wrote can be told from
     # what a previous one left. See the check below it.
     stamp="$base_target_root/.render-base-stamp"
@@ -172,7 +179,7 @@ else
     # and what tailwind scans is the tree it is run from.
     (
         cd "$base_tree"
-        CARGO_TARGET_DIR="$base_target_root" build_preview
+        CARGO_TARGET_DIR="$base_target_root" build_demo "$base_binary"
     )
 
     # The dist location is an assumption about the Dioxus CLI rather than
@@ -196,7 +203,7 @@ fi
 # and only served in there. Release rather than debug, because a debug wasm
 # build is slow enough to make every spec look flaky.
 echo "==> Building the preview"
-CARGO_TARGET_DIR="$head_target_root" build_preview
+CARGO_TARGET_DIR="$head_target_root" build_demo demo
 
 mkdir -p "$screenshots"
 

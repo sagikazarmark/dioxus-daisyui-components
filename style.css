@@ -2,11 +2,11 @@
    own chrome and the library's Component source as explicit Tailwind inputs.
    This exercises the same stable-source contract a Cargo consumer configures. */
 @import "tailwindcss" source(none);
-@source "./src/preview";
+@source "./demo/src";
 @source "./src/components";
 
 /* Every theme daisyUI ships, which has to stay in step with `Theme` in
-   `src/preview/theme.rs`. The preview switches between all of them, so the list it
+   `demo/src/theme.rs`. The demo switches between all of them, so the list it
    offers is daisyUI's own.
 
    `all` is daisyUI's own word for it, and it does two things beyond emitting

@@ -1,13 +1,12 @@
-// Playwright serves the release bundle. Screenshot runs supply their own
-// base and head builds through DIST.
+// The screenshot container supplies the base and head builds through DIST.
 
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, resolve } from "node:path";
 
-const dist = resolve(process.env.DIST ?? "../../dist/public");
-const port = Number(process.env.PORT ?? 8080);
+const dist = resolve(process.env.DIST);
+const port = 8080;
 
 const types = {
   ".css": "text/css; charset=utf-8",
@@ -41,7 +40,7 @@ const server = createServer(async (request, response) => {
 
   if (!(await isFile(file))) {
     response.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
-    response.end(`no preview build at ${dist}: run just build\n`);
+    response.end(`no demo build at ${dist}\n`);
     return;
   }
 

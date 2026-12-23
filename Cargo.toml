@@ -9,7 +9,7 @@ repository = "https://github.com/sagikazarmark/dioxus-daisyui-components"
 
 [features]
 default = []
-preview = [
+demo = [
     "dep:dioxus-code",
     "dep:dioxus-registry-preview",
     "dep:serde_json",
@@ -17,8 +17,8 @@ preview = [
     "dioxus/router",
 ]
 # `dx --platform` selects the renderer; documentation and highlighting are shared.
-web = ["preview", "dioxus/web", "dioxus-primitives/web"]
-desktop = ["preview", "dioxus/desktop"]
+web = ["demo", "dioxus/web", "dioxus-primitives/web"]
+desktop = ["demo", "dioxus/desktop"]
 
 [dependencies]
 dioxus = { version = "0.7", default-features = false, features = ["lib"] }
@@ -47,6 +47,6 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [[bin]]
-name = "preview"
-path = "src/preview/main.rs"
-required-features = ["preview"]
+name = "demo"
+path = "demo/src/main.rs"
+required-features = ["demo"]

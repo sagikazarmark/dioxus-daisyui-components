@@ -13,7 +13,7 @@ adds no styling layer of its own, so your `[data-theme]` restyles everything at 
 ## Supported targets
 
 Components support **browser CSR**. **Desktop/WebView support is pending manual verification**:
-the Preview builds natively and shares the browser code paths, but its first interactive smoke
+the demo builds natively and shares the browser code paths, but its first interactive smoke
 run is outstanding. DOM operations use Dioxus's `document::eval` or `MountedData`, which both
 renderers provide.
 
@@ -32,7 +32,7 @@ file is the only input it processes. Everything below assumes that file is `tail
 
 ### 1. Load Tailwind and daisyUI
 
-The minimum supported version is **daisyUI 5.8.3**. The Preview pins that version, but installing
+The minimum supported version is **daisyUI 5.8.3**. The demo pins that version, but installing
 Components or updating the Cargo dependency does not update your CSS. Update your app's plugin
 and rebuild Tailwind: older stylesheets can leave pressed toggles and mixed checkboxes looking
 inactive, and Slider uses the new `--range-radius` property.
@@ -154,33 +154,34 @@ wasm-capable clang, `dx` and `wasm-bindgen` at the versions `Cargo.lock` pins, a
 for the Playwright release in `tests/browser/package-lock.json`. `just` lists the recipes and
 `just ci` runs the CI checks. Only the local screenshot comparison needs Docker.
 
-Start the Preview with hot reload:
+Start the demo with hot reload:
 
 ```shell
-devenv up preview:serve
+devenv up demo:serve
 ```
 
-This builds the stylesheet before starting the `preview:assets` watcher and `preview:serve`.
-The server gets the first available port from 8080 up. To run these steps by hand, run
-`just build-assets`, then `just watch-assets` and `just serve` in separate terminals.
+This builds the stylesheet before starting the `demo:assets` watcher and `demo:serve`
+([`demo/_devenv.nix`](demo/_devenv.nix)). The server gets the first available port from
+8080 up. To run these steps by hand, run `just demo build-assets`, then `just demo watch-assets`
+and `just demo serve` in separate terminals. Inside `demo/`, omit the `demo` prefix.
 
 For a desktop window, install the [Dioxus desktop prerequisites](https://dioxuslabs.com/learn/0.7/getting_started/)
 for your OS, then run:
 
 ```shell
-dx serve --package dioxus-daisyui-components --bin preview --features preview --platform desktop
+dx serve --package dioxus-daisyui-components --bin demo --features demo --platform desktop
 ```
 
 Linux needs GTK 3, WebKitGTK 4.1, and the app indicator development libraries, plus a graphical
-session. Follow the [desktop smoke checklist](docs/desktop-smoke.md) in that window. `preview`
+session. Follow the [desktop smoke checklist](docs/desktop-smoke.md) in that window. `demo`
 enables the shared documentation; `dx` selects `web` or `desktop`. With plain Cargo, select the
-renderer explicitly, for example `cargo check --features desktop --bin preview`.
+renderer explicitly, for example `cargo check --features desktop --bin demo`.
 
-The preview is a documentation site: a sidebar of component pages, a theme switcher in the
+The demo is a documentation site: a sidebar of component pages, a theme switcher in the
 header, and each page a list of examples shown as a preview and as the code behind it.
 
 The switcher is the registry's own theme controller over every theme daisyUI ships, and it is what
-themes the site: daisyUI reads the checked control from the document root, so the preview is themed
+themes the site: daisyUI reads the checked control from the document root, so the demo is themed
 by the component it documents. See
 [ADR-0020](docs/adr/0020-the-preview-is-themed-by-the-component-it-documents.md).
 
@@ -200,38 +201,38 @@ same source, so a snippet cannot drift from what it documents and one that stops
 fails the build. See
 [ADR-0009](docs/adr/0009-an-example-is-a-file-that-is-rendered-and-printed.md). The tab is
 syntax-highlighted, and the highlighting is worked out over that same text when the module is
-compiled, so nothing is parsed at page load. Browser Preview builds compile tree-sitter's C
+compiled, so nothing is parsed at page load. Browser builds of the demo compile tree-sitter's C
 runtime for `wasm32-unknown-unknown` and need a `clang` that targets it, which `devenv.nix`
 provides. Desktop builds use the native C compiler. See
 [ADR-0033](docs/adr/0033-example-code-is-highlighted-at-compile-time.md). A new example
 is a new file and an entry in the Component's `docs/mod.rs`; the documentation macro declares
 the module, includes its source, and writes its `ExampleSection` into the generated page. The root
-Registry manifest generates the Preview's Component page list, so adding a member there also adds
+Registry manifest generates the demo's Component page list, so adding a member there also adds
 its page to the browser-test sweep.
 
 Because the example is where the code lives, a component's `README.md` does not restate it. Each
-one opens on its introduction and then links to its Preview page and its `docs/examples/`
+one opens on its introduction and then links to its demo page and its `docs/examples/`
 directory, and the prose below is narrative: composition, state bridging, deviations, and the
 daisyUI classes deliberately left alone. Prose still quotes a fragment where one illustrates the
 argument around it. The policy test fails a README that opens on a synopsis instead. See
 [ADR-0030](docs/adr/0030-a-readme-links-to-its-examples-rather-than-restating-them.md).
 
 An example that renders a theme controller names a theme daisyUI does **not** ship: `parchment`,
-`midnight`, `seafoam`. Since the preview is themed by that component, and offers every theme
+`midnight`, `seafoam`. Since the demo is themed by that component, and offers every theme
 daisyUI has, one naming `dark` would re-theme the site from inside the page documenting it, and
 inside a screenshot baseline; `tests/browser/theme_controller.spec.ts` fails the build if one
 does.
 
-`just build-assets` runs the Tailwind CLI and daisyUI that `package-lock.json` pins over
+`just demo build-assets` runs the Tailwind CLI and daisyUI that `package-lock.json` pins over
 `style.css` and writes `assets/style.css`, which `asset!` then bundles. That output is generated
-but committed, so plain `cargo` commands that enable the Preview resolve the asset in a clean
+but committed, so plain `cargo` commands that enable the demo resolve the asset in a clean
 checkout. Rerun it after changing a class in RSX (`devenv up` keeps it running), and commit the
-result; `just build` rebuilds it before bundling.
+result; `just demo build` rebuilds it before bundling.
 
 The repository root is one unpublished Cargo package. Its library exports every component from
-`src/components/`, while its `preview` binary is gated behind the `preview` feature and re-exports
+`src/components/`, while its `demo` binary is gated behind the `demo` feature and re-exports
 that library module so example imports match consumer imports. Components remain authored at the
-exact path `dx` installs them to, and the Preview compiles those same modules. Colocated examples
+exact path `dx` installs them to, and the demo compiles those same modules. Colocated examples
 are authoring inputs only: component manifests exclude them from installs and the Cargo package
 include list excludes them from the library package. See
 [ADR-0025](docs/adr/0025-the-registry-is-a-root-library-with-a-gated-preview.md).
@@ -242,8 +243,9 @@ The checks are `just` recipes, and CI runs each in the devenv shell:
 just fmt clippy test doc   # formatting, lints, Rust tests and documentation
 just audit deny            # advisories, bans, licenses and dependency sources
 just install               # install components into scratch apps and compile them
-just test-preview          # run the Preview's native tests
-just build e2e             # package the Preview and run the behavioural browser specs
+just demo test             # run the demo's native tests
+just demo build            # package the site in .cloudflare/output/v1
+just demo e2e              # run browser tests against the running demo
 just check-browser         # the browser seam, screenshots included (local only)
 ```
 
@@ -258,7 +260,7 @@ The closure check also installs each date Component independently. Their manifes
 `time/wasm-bindgen` so installed browser consumers receive the JS clock; native consumers keep
 the host clock. The fixture supplies only Dioxus, so it cannot fill in that requirement for them.
 
-The Preview's `component_pages!` invocation in `src/preview/pages/mod.rs` is the site configuration.
+The demo's `component_pages!` invocation in `demo/src/pages/mod.rs` is the site configuration.
 It names the root Registry manifest, stable Component group IDs, and default Component module. The
 `registry_policy` test loads that invocation through the facade's validation library, adds this
 Registry's required README sections and state-bridging vocabulary, and checks the Registry-owned
@@ -268,25 +270,28 @@ page validation comes from
 
 ### Browser checks
 
-`just e2e` serves the release bundle in `dist/public` on `127.0.0.1:4183` (override with
-`PLAYWRIGHT_PORT`). Playwright starts and stops the server. Pass arguments to select tests:
+`just demo e2e` tests the running `demo:serve` process. To run the checks as CI does:
 
 ```shell
-just build
-just e2e
-just e2e --project chromium accordion
+devenv up -d demo:serve
+devenv processes wait
+devenv shell -- just demo e2e
+devenv down
 ```
 
-CI uploads `tests/browser/playwright-report` and `tests/browser/test-results` on failure.
+The devenv shell sets `PLAYWRIGHT_BASE_URL` to the allocated address (default
+`http://127.0.0.1:8080`). Playwright waits for Dioxus to finish compiling and for the demo
+to render its catalog. Pass arguments to select tests, for example
+`just demo e2e accordion.spec.ts --project chromium`. CI uploads `demo/build/playwright` on failure.
 The rendering specs skip themselves here because they need a recording pass.
 
-`just check-browser` (`scripts/check-browser.sh`) builds the preview and runs `tests/browser` against it with Playwright:
+`just check-browser` (`scripts/check-browser.sh`) builds the demo and runs `tests/browser` against it with Playwright:
 computed styles for every value of every axis, a caller's classes surviving the merge, and
 focus and ARIA behaviour on chromium, firefox and webkit, plus one screenshot per component
 page per theme. Everything below the builds runs in a pinned container, so Docker has to be
 running.
 
-The screenshots have no stored baselines. A run builds the preview twice (at the base commit
+The screenshots have no stored baselines. A run builds the demo twice (at the base commit
 and at the change), records the first and compares the second against it, so what a page is
 measured against is how it looked immediately before the change rather than an image somebody
 remembered to renew. There is nothing to update: a rendering the change moved is a diff to
@@ -303,9 +308,9 @@ By default the base is the commit a dirty tree sits on, and otherwise where the 
 Browser tests live outside component directories. Colocated examples are excluded explicitly by
 every component manifest, and a missing exclusion target fails the install.
 
-### Deploying the Preview
+### Deploying the demo
 
-`just prepare-cloudflare` installs the Cloudflare CLI and Wrangler from `package-lock.json`
+`just demo prepare-cloudflare` installs the Cloudflare CLI and Wrangler from `package-lock.json`
 and bundles the site into `dist/public`. With Cloudflare authentication configured, run
 one of the following commands to deploy to production or publish a named preview:
 
@@ -316,7 +321,7 @@ npm exec -- cf previews deploy --preview-name my-preview
 
 [Deploy](.github/workflows/deploy.yaml) runs independently of [CI](.github/workflows/ci.yaml).
 Each deployment job authenticates through Cloudflare STS with GitHub OIDC and runs
-`just prepare-cloudflare` before deploying. Pushes to `main` deploy to
+`just demo prepare-cloudflare` before deploying. Pushes to `main` deploy to
 [daisyui-components.dioxus.cc](https://daisyui-components.dioxus.cc). Same-repository pull
 requests opened by a person get a `pr-<number>` preview and a comment with the deployment links.
 

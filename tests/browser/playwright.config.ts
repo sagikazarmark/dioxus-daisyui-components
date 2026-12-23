@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Seam 2: the preview in a real browser.
+ * Seam 2: the demo in a real browser.
  *
  * See docs/adr/0007-acceptance-testing-is-fully-automated.md. There are two ways
  * in, and both pin the same playwright release, so both drive the browsers that
@@ -12,14 +12,16 @@ import { defineConfig, devices } from "@playwright/test";
  * container. It is the only entry point they run under, because it is the one
  * that records the baselines they are compared against.
  *
- * `just e2e` uses devenv's browsers against the release bundle in dist/public.
+ * `just demo e2e` uses devenv's browsers against the running demo:serve process.
  * It records no baselines, so the rendering specs skip themselves there.
  */
 
-// Where the preview under test is: the webServer block below serves the dist
-// the entry point built.
-const port = Number(process.env.PLAYWRIGHT_PORT ?? 4183);
-const baseURL = `http://127.0.0.1:${port}`;
+// Only the screenshot container supplies its own static build.
+const container = !!process.env.PINNED_CONTAINER;
+const localURL = "http://127.0.0.1:8080";
+const baseURL = container ? localURL : process.env.PLAYWRIGHT_BASE_URL ?? localURL;
+const dependencies = container ? [] : ["readiness"];
+const output = "../../demo/build/playwright";
 
 // The rendering specs, which are the only ones that do not run on every
 // engine. ADR-0007 records why screenshots are page-level and single-engine.
@@ -27,13 +29,17 @@ const rendering = "**/rendering.spec.ts";
 
 export default defineConfig({
   testDir: ".",
+  outputDir: container ? "./test-results" : `${output}/test-results`,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   // The HTML report is what CI uploads from a failed run, and what a local run
   // leaves behind to open; the list reporter is what either one reads while it
   // goes.
-  reporter: [["list"], ["html", { open: "never" }]],
+  reporter: [
+    ["list"],
+    ["html", { open: "never", outputFolder: container ? "./playwright-report" : `${output}/report` }],
+  ],
   timeout: 60 * 1000,
   expect: { timeout: 15 * 1000 },
 
@@ -50,18 +56,28 @@ export default defineConfig({
   snapshotPathTemplate: "{testDir}/screenshots/{arg}{ext}",
 
   projects: [
+    ...(container ? [] : [
+      {
+        name: "readiness",
+        testMatch: /readiness\.setup\.ts/,
+        timeout: 600_000,
+      },
+    ]),
     {
       name: "chromium",
+      dependencies,
       use: { ...devices["Desktop Chrome"] },
       testIgnore: rendering,
     },
     {
       name: "firefox",
+      dependencies,
       use: { ...devices["Desktop Firefox"] },
       testIgnore: rendering,
     },
     {
       name: "webkit",
+      dependencies,
       use: { ...devices["Desktop Safari"] },
       testIgnore: rendering,
     },
@@ -81,11 +97,10 @@ export default defineConfig({
   // build is on the port is the whole meaning of a pass. An existing server is
   // never reused: attaching to the previous pass's would compare a build
   // against itself.
-  webServer: {
+  webServer: container ? {
     command: "node ./serve.mjs",
-    env: { PORT: String(port), ...(process.env.DIST ? { DIST: process.env.DIST } : {}) },
     url: baseURL,
     reuseExistingServer: false,
     stdout: "pipe",
-  },
+  } : undefined,
 });

@@ -2,29 +2,36 @@ set lazy
 set default-list
 set ignore-comments
 
+# The demo app: `just demo <recipe>`, or `just <recipe>` in demo/.
+mod demo
+
 # The URL a Component dependency on this Registry names.
 registry_url := "https://github.com/sagikazarmark/dioxus-daisyui-components.git"
 
 # Run the CI checks.
-ci: fmt clippy test doc audit deny install test-preview build e2e
+ci: fmt clippy test doc audit deny install demo::test demo::build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! devenv processes status demo:serve >/dev/null 2>&1; then
+        devenv up -d demo:serve
+        trap 'devenv down' EXIT
+    fi
+    devenv processes wait
+    devenv shell -- just demo e2e
 
 # Check formatting.
 fmt:
     cargo fmt --all --check
 
 # Not `--all-features`: `desktop` links the system WebView, which `web` does not need to lint the
-# same Preview source.
-[doc("Run clippy over the library and the browser Preview.")]
+# same demo source.
+[doc("Run clippy over the library and the browser demo.")]
 clippy:
     cargo clippy --all-targets --features web --locked -- --deny warnings
 
 # Run the Rust test suite: documentation policy, primitive pins, and the field convention.
 test:
     cargo test --locked
-
-# Run the Preview's native tests with the browser renderer enabled.
-test-preview:
-    cargo test --bin preview --features web --locked
 
 # Build the documentation, denying rustdoc warnings.
 [env("RUSTDOCFLAGS", "--deny warnings")]
@@ -120,41 +127,7 @@ pin-component-dependencies rev="":
 
     git status --short -- src/components
 
-# Build the Preview's stylesheet (Tailwind CSS and daisyUI).
-build-assets:
-    npm ci --ignore-scripts
-    npm exec -- tailwindcss -i style.css -o assets/style.css --minify
-
-# Watch the Preview's stylesheet for changes.
-watch-assets:
-    npm exec -- tailwindcss -i style.css -o assets/style.css --minify --watch=always
-
-# Serve the browser Preview with hot reload.
-[positional-arguments]
-serve *args:
-    dx serve --bin preview --features preview --platform web --interactive false --open false "$@"
-
-# Assets-only Workers have no entrypoint to trigger Wrangler's custom build.
-[doc("Install the Cloudflare CLI and build the static site before deployment.")]
-prepare-cloudflare: bundle
-
-# Package the Preview in .cloudflare/output/v1.
-build: prepare-cloudflare
-    npm exec -- cf build
-
-# Build the Preview's release bundle into dist/public.
-bundle: build-assets
-    rm -rf dist
-    dx bundle --release --platform web --debug-symbols false --out-dir dist
-
-# Run the behavioural browser specs against the built Preview (`just build`).
-[working-directory: 'tests/browser']
-[positional-arguments]
-e2e *args:
-    npm ci --ignore-scripts
-    npm exec -- playwright test "$@"
-
-# The whole of Seam 2, screenshot comparisons included: builds the Preview at the base commit and
+# The whole of Seam 2, screenshot comparisons included: builds the demo at the base commit and
 # at the change, and drives both in the pinned Playwright container, so Docker has to be running.
 # Takes `--base <ref>`, `--reuse`, and arguments for `playwright test`; see the script.
 [doc("Run the whole browser seam, rendering included, in the pinned container.")]
