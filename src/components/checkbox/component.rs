@@ -64,7 +64,9 @@ fn use_checkbox_binding(
     bool_binding: Option<Binding<bool>>,
     default_value: CheckboxState,
 ) -> ResolvedCheckboxBinding {
-    let internal: Binding<CheckboxState> = use_signal(|| default_value).into();
+    let internal_value = use_signal(|| default_value);
+    // Converting the signal creates callbacks that live until the checkbox unmounts.
+    let internal = use_hook(|| Binding::from(internal_value));
 
     if let Some(binding) = binding {
         return ResolvedCheckboxBinding::State(binding);

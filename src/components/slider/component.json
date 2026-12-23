@@ -6,7 +6,7 @@
     {
       "name": "field",
       "git": "https://github.com/sagikazarmark/dioxus-daisyui-components.git",
-      "rev": "94911c98014230aa06b48dcf287db1f20d525da8"
+      "rev": "a46bcdb643c7eb3314a8bdd31e577fba7ab7370d"
     }
   ],
   "cargoDependencies": [
@@ -19,7 +19,7 @@
     },
     {
       "name": "dioxus-field",
-      "version": "0.9.0"
+      "version": "0.10.0"
     }
   ]
 }
