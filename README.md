@@ -129,10 +129,8 @@ themes fall back to `light`.
 | [Dialog](src/components/dialog/docs/examples/overview.rs) | Open a dialog, move focus and dismiss it with Escape. | [Try Dialog](https://daisyui-components.dioxus.cc/components/dialog) |
 | [Schemaform](src/components/schemaform_daisyui/docs/examples/overview.rs) | Clear the display name and submit to see validation messages. | [Try Schemaform](https://daisyui-components.dioxus.cc/components/schemaform_daisyui) |
 
-To run the [demo](src/demo/main.rs) locally, run `devenv up demo:serve` from this repository.
-The [development shell](devenv.nix) supplies a WASM-capable `clang` for syntax highlighting
-and starts the stylesheet watcher. The server uses the first available port from 8080.
-For a native window, follow the [desktop prerequisites and run instructions](docs/desktop-smoke.md#run-it).
+Follow the [catalog walkthrough](src/demo/README.md) or
+[run the demo locally](src/demo/README.md#run-locally) in a browser or native window.
 
 ## Documentation
 
