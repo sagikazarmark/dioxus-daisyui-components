@@ -88,25 +88,32 @@ Your classes append to the button's classes; other attributes override its defau
 ### Use the library through Cargo
 
 To share all components without copying them into `src/`, skip `dx components add`.
-The library is unpublished on crates.io. With this repository checked out next to
-your app, add the following dependency to the app's `Cargo.toml`:
+The library is unpublished on crates.io. From your app's root, clone the repository
+and add it as a path dependency:
+
+```bash
+git clone https://github.com/sagikazarmark/dioxus-daisyui-components vendor/dioxus-daisyui-components
+cargo add --path vendor/dioxus-daisyui-components
+```
+
+If you prefer to edit `Cargo.toml` by hand, use this entry instead of running `cargo add`:
 
 ```toml
 [dependencies]
-dioxus-daisyui-components = { path = "../dioxus-daisyui-components" }
+dioxus-daisyui-components = { path = "vendor/dioxus-daisyui-components" }
 ```
 
 In the example above, replace `mod components;` with
 `use dioxus_daisyui_components::components;`. No library features are required.
 `demo`, `web` and `desktop` on this package are for the demo binary.
 
-Tailwind does not automatically scan dependencies outside your app. Keep the same
+Tailwind does not read Cargo's dependency list. Keep the same
 daisyUI setup and add `@source` to `tailwind.css` so the build includes the utilities
 used by components such as [`Field`](src/components/field/README.md):
 
 ```css
 @import "tailwindcss";
-@source "../dioxus-daisyui-components/src/components";
+@source "./vendor/dioxus-daisyui-components/src/components";
 @plugin "daisyui";
 ```
 
