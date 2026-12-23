@@ -1,20 +1,12 @@
-// The dev server the playwright config's `webServer` block starts.
-//
-// It serves the preview `dx` already built, rather than building it, because
-// the suite runs inside a pinned container that has no rust toolchain in it,
-// so the build happens outside and only the serving happens here. A dependency
-// would do the same job, but the whole of it is forty lines and this way the
-// container installs nothing but playwright.
+// Playwright serves the release bundle. Screenshot runs supply their own
+// base and head builds through DIST.
 
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, resolve } from "node:path";
 
-// Where `dx build --package dioxus-daisyui-components --bin preview --features preview
-// --platform web --release` leaves its output, relative to this file's
-// directory, which is where the dev-server block spawns it.
-const dist = resolve(process.env.DIST ?? "../../target/dx/preview/release/web/public");
+const dist = resolve(process.env.DIST ?? "../../dist/public");
 const port = Number(process.env.PORT ?? 8080);
 
 const types = {
@@ -49,7 +41,7 @@ const server = createServer(async (request, response) => {
 
   if (!(await isFile(file))) {
     response.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
-    response.end(`no preview build at ${dist}: run dx build --package dioxus-daisyui-components --bin preview --features preview --platform web --release\n`);
+    response.end(`no preview build at ${dist}: run just build\n`);
     return;
   }
 
@@ -57,6 +49,6 @@ const server = createServer(async (request, response) => {
   createReadStream(file).pipe(response);
 });
 
-server.listen(port, "0.0.0.0", () => {
+server.listen(port, "127.0.0.1", () => {
   console.log(`serving ${dist} on http://127.0.0.1:${port}`);
 });

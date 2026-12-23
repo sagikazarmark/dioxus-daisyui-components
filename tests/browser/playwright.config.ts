@@ -12,14 +12,13 @@ import { defineConfig, devices } from "@playwright/test";
  * container. It is the only entry point they run under, because it is the one
  * that records the baselines they are compared against.
  *
- * `just test-browser` runs the behavioural specs against the bundle
- * `just preview-build` left in dist, in the same Playwright image. It records
- * no baselines, so the rendering specs skip themselves there.
+ * `just e2e` uses devenv's browsers against the release bundle in dist/public.
+ * It records no baselines, so the rendering specs skip themselves there.
  */
 
 // Where the preview under test is: the webServer block below serves the dist
 // the entry point built.
-const port = 8080;
+const port = Number(process.env.PLAYWRIGHT_PORT ?? 4183);
 const baseURL = `http://127.0.0.1:${port}`;
 
 // The rendering specs, which are the only ones that do not run on every
@@ -41,6 +40,7 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "on-first-retry",
+    screenshot: "only-on-failure",
   },
 
   // Baselines are not committed. They are rendered from the base commit at the

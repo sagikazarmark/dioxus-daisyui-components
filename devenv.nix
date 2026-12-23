@@ -8,58 +8,59 @@
   # adds host flags a wasm target rejects, so this is the unwrapped one
   # (ADR-0033).
   env.CC_wasm32_unknown_unknown = "${pkgs.llvmPackages.clang-unwrapped}/bin/clang";
+  env.CF_SEND_TELEMETRY = "false";
+  env.WRANGLER_SEND_METRICS = "false";
 
   packages = with pkgs; [
     just
     jq
 
-    lld
     cargo-audit
     cargo-deny
     cargo-release
     cargo-watch
   ];
 
+  browsers.playwright = {
+    enable = true;
+    packageLock = ./tests/browser/package-lock.json;
+  };
+
   # `dx`, wasm-bindgen and wasm-opt at the versions Cargo.lock pins.
-  # `devenv up` serves the Preview with hot reload (process `dioxus`), next to
-  # the stylesheet watcher (process `preview-css`).
   dioxus = {
     enable = true;
-
     cargoLock = ./Cargo.lock;
-
-    serve = {
-      enable = true;
-      extraArgs = [
-        "--platform"
-        "web"
-      ];
-    };
   };
-
-  processes.preview-css = {
-    exec = "npm ci && exec npm run watch";
-    cwd = config.devenv.root;
-  };
-
-  # Deploys the Preview (`just preview-deploy`, `just preview-upload`).
-  wrangler.enable = true;
 
   languages = {
     rust = {
       enable = true;
       channel = "stable";
       targets = [ "wasm32-unknown-unknown" ];
+      lld.enable = true;
     };
 
     javascript = {
       enable = true;
-
       npm.enable = true;
     };
+  };
 
-    tailwindcss = {
-      enable = true;
+  tasks."preview:assets" = {
+    description = "Build the Preview's stylesheet";
+    exec = "just build-assets";
+  };
+
+  processes = {
+    "preview:assets" = {
+      after = [ "preview:assets" ];
+      exec = "just watch-assets";
+    };
+
+    "preview:serve" = {
+      after = [ "devenv:processes:preview:assets@started" ];
+      ports.http.allocate = 8080;
+      exec = "just serve --port ${toString config.processes."preview:serve".ports.http.value}";
     };
   };
 }

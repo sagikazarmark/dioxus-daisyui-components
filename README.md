@@ -149,18 +149,20 @@ use. GitHub renders that documentation when browsing the component's directory.
 
 ## Development
 
-The devenv shell supplies the toolchain: Rust with the `wasm32-unknown-unknown` target, npm,
-`just`, a wasm-capable clang, `dx` and `wasm-bindgen` at the versions `Cargo.lock` pins, and
-Wrangler. The browser checks run in a Playwright container, so they need Docker.
-`just` lists the recipes, and `just ci` runs what CI runs, short of deploying.
+The devenv shell supplies Rust with the `wasm32-unknown-unknown` target, npm, `just`, a
+wasm-capable clang, `dx` and `wasm-bindgen` at the versions `Cargo.lock` pins, and the browsers
+for the Playwright release in `tests/browser/package-lock.json`. `just` lists the recipes and
+`just ci` runs the CI checks. Only the local screenshot comparison needs Docker.
 
-`devenv up` serves the preview with hot reload next to the stylesheet watcher. To do the same
-by hand, build the stylesheet, then serve:
+Start the Preview with hot reload:
 
 ```shell
-just preview-css
-dx serve --package dioxus-daisyui-components --bin preview --features preview --platform web
+devenv up preview:serve
 ```
+
+This builds the stylesheet before starting the `preview:assets` watcher and `preview:serve`.
+The server gets the first available port from 8080 up. To run these steps by hand, run
+`just build-assets`, then `just watch-assets` and `just serve` in separate terminals.
 
 For a desktop window, install the [Dioxus desktop prerequisites](https://dioxuslabs.com/learn/0.7/getting_started/)
 for your OS, then run:
@@ -220,11 +222,11 @@ daisyUI has, one naming `dark` would re-theme the site from inside the page docu
 inside a screenshot baseline; `tests/browser/theme_controller.spec.ts` fails the build if one
 does.
 
-`just preview-css` runs the Tailwind CLI and daisyUI that `package-lock.json` pins over
+`just build-assets` runs the Tailwind CLI and daisyUI that `package-lock.json` pins over
 `style.css` and writes `assets/style.css`, which `asset!` then bundles. That output is generated
 but committed, so plain `cargo` commands that enable the Preview resolve the asset in a clean
 checkout. Rerun it after changing a class in RSX (`devenv up` keeps it running), and commit the
-result; `just preview-build` rebuilds it before bundling.
+result; `just build` rebuilds it before bundling.
 
 The repository root is one unpublished Cargo package. Its library exports every component from
 `src/components/`, while its `preview` binary is gated behind the `preview` feature and re-exports
@@ -237,10 +239,12 @@ include list excludes them from the library package. See
 The checks are `just` recipes, and CI runs each in the devenv shell:
 
 ```shell
-just test                                   # check documentation policy, primitive pins, and the field convention
-just install                                # install every component into a scratch app and compile it
-just preview-build && just test-browser     # drive the built preview in a browser
-just check-browser                          # the browser seam, screenshots included (local only)
+just fmt clippy test doc   # formatting, lints, Rust tests and documentation
+just audit deny            # advisories, bans, licenses and dependency sources
+just install               # install components into scratch apps and compile them
+just test-preview          # run the Preview's native tests
+just build e2e             # package the Preview and run the behavioural browser specs
+just check-browser         # the browser seam, screenshots included (local only)
 ```
 
 The install seam runs against the toolchain the Registry itself builds with. `just install-closure`
@@ -262,6 +266,20 @@ primitive dependency declaration. Generic layout, manifest, source, README, Exam
 page validation comes from
 [`dioxus-registry-preview`](https://crates.io/crates/dioxus-registry-preview) 0.3.0.
 
+### Browser checks
+
+`just e2e` serves the release bundle in `dist/public` on `127.0.0.1:4183` (override with
+`PLAYWRIGHT_PORT`). Playwright starts and stops the server. Pass arguments to select tests:
+
+```shell
+just build
+just e2e
+just e2e --project chromium accordion
+```
+
+CI uploads `tests/browser/playwright-report` and `tests/browser/test-results` on failure.
+The rendering specs skip themselves here because they need a recording pass.
+
 `just check-browser` (`scripts/check-browser.sh`) builds the preview and runs `tests/browser` against it with Playwright:
 computed styles for every value of every axis, a caller's classes surviving the merge, and
 focus and ARIA behaviour on chromium, firefox and webkit, plus one screenshot per component
@@ -282,24 +300,25 @@ By default the base is the commit a dirty tree sits on, and otherwise where the 
 ./scripts/check-browser.sh --reuse
 ```
 
-The behavioural half of that suite has a second entry point, which is the one CI runs: it drives
-the bundle `just preview-build` leaves in `dist`, built once rather than at two commits:
-
-```shell
-just preview-build
-just test-browser                                  # the behavioural specs, against dist/public
-just test-browser --project chromium accordion     # arguments go to playwright test
-```
-
-It runs in the Playwright image of the `@playwright/test` version
-`tests/browser/package-lock.json` pins, so it needs Docker too, and drives the browsers that
-release was tested against. A failed run leaves its HTML report in
-`tests/browser/playwright-report`, which CI uploads. The rendering specs are not reached this way.
-They are only meaningful once the base commit's build has been recorded, which is
-`check-browser.sh`'s job, so they skip themselves here.
-
 Browser tests live outside component directories. Colocated examples are excluded explicitly by
 every component manifest, and a missing exclusion target fails the install.
+
+### Deploying the Preview
+
+`just build` installs the Cloudflare CLI and Wrangler from `package-lock.json`, bundles the
+site into `dist/public`, and packages it in `.cloudflare/output/v1`. With Cloudflare
+authentication configured, deploy that output or publish a named preview:
+
+```shell
+npm exec -- cf deploy --prebuilt
+npm exec -- cf previews deploy dist/public --preview-name my-preview
+```
+
+After the browser tests pass, [CI](.github/workflows/ci.yaml) passes the tested static assets
+to [Deploy](.github/workflows/deploy.yaml). Only the deployment jobs authenticate through
+Cloudflare STS with GitHub OIDC. Pushes to `main` deploy to
+[daisyui-components.dioxus.cc](https://daisyui-components.dioxus.cc). Same-repository pull
+requests opened by a person get a `pr-<number>` preview and a comment with the deployment links.
 
 ## License
 

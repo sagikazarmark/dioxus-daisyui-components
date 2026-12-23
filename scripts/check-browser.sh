@@ -19,10 +19,7 @@
 # the behavioural specs in there too costs nothing and keeps one command for
 # the whole seam.
 #
-# The builds stay outside it. What the container pins is what renders; what
-# gets rendered is pinned by lockfiles instead: the CLI's own tailwind, the
-# daisyUI release package-lock.json names, and the revision every
-# component pins the primitive to, none of which the host can vary.
+# Each checkout builds its own stylesheet with its locked Tailwind and daisyUI.
 #
 # Arguments are passed through to playwright. Two options are read here first:
 #
@@ -41,7 +38,8 @@ registry_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 # tests/browser/package.json declares: the image ships the browsers that
 # release was tested against, and playwright refuses to drive browsers it did
 # not install.
-image="mcr.microsoft.com/playwright:v1.62.1-noble"
+version=$(jq -er '.packages["node_modules/@playwright/test"].version' "$registry_root/tests/browser/package-lock.json")
+image="mcr.microsoft.com/playwright:v$version-noble"
 
 # The architecture is pinned along with the image. The two renders are only
 # comparable to each other, but the behavioural specs still want a fixed
@@ -132,6 +130,11 @@ container_dist() {
 head_dist_in_container=$(container_dist "$head_dist")
 
 build_preview() {
+    # Older base commits used dx's built-in tailwind.css support.
+    npm ci --ignore-scripts --no-audit --no-fund
+    if [[ -f style.css ]]; then
+        npm exec -- tailwindcss -i style.css -o assets/style.css --minify
+    fi
     dx build --package dioxus-daisyui-components --bin preview --features preview --platform web --release
 }
 
@@ -169,9 +172,7 @@ else
     # and what tailwind scans is the tree it is run from.
     (
         cd "$base_tree"
-        export CARGO_TARGET_DIR="$base_target_root"
-        npm ci --no-audit --no-fund
-        build_preview
+        CARGO_TARGET_DIR="$base_target_root" build_preview
     )
 
     # The dist location is an assumption about the Dioxus CLI rather than
@@ -191,17 +192,11 @@ else
     record_dist=$(container_dist "$base_dist")
 fi
 
-echo "==> Installing daisyUI"
-npm ci
-
 # The container has no rust toolchain in it, so the previews are built out here
 # and only served in there. Release rather than debug, because a debug wasm
 # build is slow enough to make every spec look flaky.
 echo "==> Building the preview"
-(
-    export CARGO_TARGET_DIR="$head_target_root"
-    build_preview
-)
+CARGO_TARGET_DIR="$head_target_root" build_preview
 
 mkdir -p "$screenshots"
 
@@ -220,7 +215,7 @@ docker run --rm --init \
     "$image" \
     sh -c '
         set -eu
-        npm ci --no-audit --no-fund
+        npm ci --ignore-scripts --no-audit --no-fund
 
         if [ -n "$RECORD_DIST" ]; then
             echo "--> Recording the baselines from the base commit"

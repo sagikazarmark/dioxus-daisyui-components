@@ -1,15 +1,12 @@
-set ignore-comments := true
+set lazy
+set default-list
+set ignore-comments
 
 # The URL a Component dependency on this Registry names.
 registry_url := "https://github.com/sagikazarmark/dioxus-daisyui-components.git"
 
-# List the recipes.
-[private]
-default:
-    @just --list --unsorted
-
-# Run the CI jobs (the Preview's included; deploying it is not).
-ci: fmt clippy test doc install preview-build test-browser
+# Run the CI checks.
+ci: fmt clippy test doc audit deny install test-preview build e2e
 
 # Check formatting.
 fmt:
@@ -24,6 +21,10 @@ clippy:
 # Run the Rust test suite: documentation policy, primitive pins, and the field convention.
 test:
     cargo test --locked
+
+# Run the Preview's native tests with the browser renderer enabled.
+test-preview:
+    cargo test --bin preview --features web --locked
 
 # Build the documentation, denying rustdoc warnings.
 [env("RUSTDOCFLAGS", "--deny warnings")]
@@ -115,47 +116,39 @@ pin-component-dependencies rev="":
 
     git status --short -- src/components
 
-# Build the Preview's stylesheet (Tailwind CSS and daisyUI) into assets/style.css.
-preview-css:
-    npm ci
-    npm run build
+# Install the Preview build tools and Cloudflare CLI.
+prepare-cloudflare:
+    npm ci --ignore-scripts
 
-# Build the Preview's web bundle into dist (dist/public is what the Worker serves).
-preview-build: preview-css
+# Build the Preview's stylesheet (Tailwind CSS and daisyUI).
+build-assets: prepare-cloudflare
+    npm exec -- tailwindcss -i style.css -o assets/style.css --minify
+
+# Watch the Preview's stylesheet for changes.
+watch-assets:
+    npm exec -- tailwindcss -i style.css -o assets/style.css --minify --watch=always
+
+# Serve the browser Preview with hot reload.
+[positional-arguments]
+serve *args:
+    dx serve --bin preview --features preview --platform web --interactive false --open false "$@"
+
+# Package the Preview in .cloudflare/output/v1.
+build: bundle
+    npm exec -- cf build
+
+# Assets-only Workers have no entrypoint to trigger Wrangler's custom build.
+[doc("Build the Preview's release bundle into dist/public.")]
+bundle: build-assets
+    rm -rf dist
     dx bundle --release --platform web --debug-symbols false --out-dir dist
 
-# Seam 2's behavioural specs: computed styles, class merging, focus and ARIA on chromium, firefox
-# and webkit. They run in the Playwright image of the `@playwright/test` version
-# tests/browser/package-lock.json pins, which ships the browsers that release was tested against,
-# so Docker has to be running. The rendering specs skip themselves here: they need the recording
-# pass only `just check-browser` performs. Arguments go to `playwright test`.
-[doc("Drive the built Preview (`just preview-build`) with the behavioural browser specs.")]
+# Run the behavioural browser specs against the built Preview (`just build`).
+[working-directory: 'tests/browser']
 [positional-arguments]
-test-browser *args:
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    version="$(jq --raw-output --exit-status '.packages["node_modules/@playwright/test"].version' tests/browser/package-lock.json)"
-
-    # Rootless Podman maps `--user` to a subordinate ID that cannot write to the checkout;
-    # keep-id maps the caller's own instead. Docker has no such option and needs none.
-    userns=()
-    if docker version 2>/dev/null | grep -qi podman; then
-        userns=(--userns=keep-id)
-    fi
-
-    docker run --rm --init \
-        "${userns[@]}" \
-        --platform linux/amd64 \
-        --ipc=host \
-        --volume "$PWD:/registry" \
-        --workdir /registry/tests/browser \
-        --user "$(id -u):$(id -g)" \
-        --env HOME=/tmp \
-        --env CI \
-        --env DIST=/registry/dist/public \
-        "mcr.microsoft.com/playwright:v$version-noble" \
-        sh -c 'npm ci --no-audit --no-fund && exec npx playwright test "$@"' playwright "$@"
+e2e *args:
+    npm ci --ignore-scripts
+    npm exec -- playwright test "$@"
 
 # The whole of Seam 2, screenshot comparisons included: builds the Preview at the base commit and
 # at the change, and drives both in the pinned Playwright container, so Docker has to be running.
@@ -164,28 +157,3 @@ test-browser *args:
 [positional-arguments]
 check-browser *args:
     ./scripts/check-browser.sh "$@"
-
-# Deploy the built Preview (`just preview-build`) to Cloudflare, with CLOUDFLARE_ACCOUNT_ID and
-# CLOUDFLARE_API_TOKEN from the environment.
-[doc("Deploy the built Preview to production.")]
-preview-deploy:
-    wrangler deploy
-
-# Upload the built Preview (`just preview-build`) as a preview version under the `pr-<number>`
-# alias, without deploying it, and print wrangler's version-upload entry (JSON, with `preview_url`
-# and `preview_alias_url`). Needs the same environment as `preview-deploy`.
-[doc("Upload the built Preview as a pull request version.")]
-preview-upload pull_request commit:
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    tag="$(cut -c1-7 <<<"{{ commit }}")"
-    output="$(mktemp)"
-    trap 'rm -f "$output"' EXIT
-
-    WRANGLER_OUTPUT_FILE_PATH="$output" wrangler versions upload \
-        --tag "$tag" \
-        --message "Preview for PR #{{ pull_request }} ($tag)" \
-        --preview-alias "pr-{{ pull_request }}" >&2
-
-    jq --compact-output --exit-status 'select(.type == "version-upload")' "$output"

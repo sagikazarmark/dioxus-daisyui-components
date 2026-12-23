@@ -5,7 +5,7 @@
   "description": "Seam 2: the preview in a real browser.",
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",
-    "@playwright/test": "1.62.1",
+    "@playwright/test": "1.64.1",
     "@sagikazarmark/dioxus-registry-preview-playwright": "github:sagikazarmark/dioxus-registry-preview#ccde3b41ab2dcdce99b32f5b2a5b3c343347b6df"
   }
 }
