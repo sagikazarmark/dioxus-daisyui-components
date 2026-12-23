@@ -11,6 +11,8 @@ so changing `data-theme` restyles the components along with the rest of your app
 
 [Live demo](https://daisyui-components.dioxus.cc) · [Examples](https://daisyui-components.dioxus.cc/components) · [Documentation](#documentation)
 
+[![Button previews showing daisyUI color variants and sizes from XS to XL](docs/images/preview.png)](https://daisyui-components.dioxus.cc/components/button)
+
 ## Features
 
 - 🎨 **Typed styling** — Combine color and size props with your own Tailwind classes.
