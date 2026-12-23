@@ -3,7 +3,7 @@ use dioxus::prelude::*;
 use crate::components::button::{Button, ButtonColor};
 use crate::components::dialog::{Dialog, DialogActions, DialogCtx, DialogDescription, DialogTitle};
 
-/// A dialog opened from a button, built from the collapsed [`Dialog`]
+/// A dialog opened from a button, built from the collapsed [`Dialog`](fn@Dialog)
 /// component.
 ///
 /// The registry offers no trigger part: the open state is the caller's, and a
