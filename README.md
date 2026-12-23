@@ -83,27 +83,36 @@ Open the address printed by `dx`. You should see a large, full-width button in t
 theme's primary color. Clicking it changes **Clicks: 0** to **Clicks: 1**.
 Your classes append to the button's classes; other attributes override its defaults.
 
-### Cargo library consumption
+### Use the library through Cargo
 
-The root library can also be consumed through Cargo, but Tailwind does not scan Cargo dependency
-checkouts automatically. The consuming application must make the dependency available at a stable,
-application-controlled path (for example as a path dependency, Git submodule, or under `vendor/`
-with `cargo vendor`) and add its Component source to `tailwind.css`:
+To share all components without copying them into `src/`, skip `dx components add`.
+The library is unpublished on crates.io. With this repository checked out next to
+your app, add the following dependency to the app's `Cargo.toml`:
+
+```toml
+[dependencies]
+dioxus-daisyui-components = { path = "../dioxus-daisyui-components" }
+```
+
+In the example above, replace `mod components;` with
+`use dioxus_daisyui_components::components;`. No library features are required.
+`demo`, `web` and `desktop` on this package are for the demo binary.
+
+Tailwind does not automatically scan dependencies outside your app. Keep the same
+daisyUI setup and add `@source` to `tailwind.css` so the build includes the utilities
+used by components such as [`Field`](src/components/field/README.md):
 
 ```css
 @import "tailwindcss";
-@source "./vendor/dioxus-daisyui-components/src/components";
+@source "../dioxus-daisyui-components/src/components";
 @plugin "daisyui";
 ```
 
-The path is relative to `tailwind.css`; adjust it to the chosen stable location. Pointing Tailwind
-at Cargo's generated Git checkout is not a portable contract because that path includes
-Cargo-managed repository and revision hashes. A manual utility safelist is possible but not
-recommended: it must be updated whenever a Component adds or changes utility-backed defaults.
-
-daisyUI component classes and application-owned utilities still come from the consuming build, and
-the Registry ships no stylesheet. Behavior-critical structural styles, such as hiding the Switch's
-additional native form participant, do not rely on Tailwind discovery.
+Resolve `@source` relative to `tailwind.css`. If you use a Git submodule or `cargo vendor`,
+point it at the matching `src/components` directory. Cargo's hashed Git cache paths
+vary across machines, and a manual safelist can fall behind when utilities change.
+Structural styles such as the [switch's hidden form control](src/components/switch/README.md)
+work independently of Tailwind discovery.
 
 ## Examples
 
@@ -130,7 +139,7 @@ For a native window, follow the [desktop prerequisites and run instructions](doc
 | Find a component and try its props | [Interactive catalog](https://daisyui-components.dioxus.cc/components) |
 | Understand how state maps to daisyUI selectors and which classes are omitted | [Component READMEs](src/components/), for example [Dialog](src/components/dialog/README.md) |
 | Compare the registry with upstream daisyUI | [Coverage and differences](docs/daisyui-coverage.md) |
-| Use the whole library instead of copying components | [Cargo library consumption](#cargo-library-consumption) |
+| Use the whole library instead of copying components | [Cargo dependency and CSS setup](#use-the-library-through-cargo) |
 
 ## Platform support
 
