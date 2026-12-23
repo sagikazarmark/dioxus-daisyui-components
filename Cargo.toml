@@ -6,6 +6,7 @@ edition = "2024"
 rust-version = "1.92"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/sagikazarmark/dioxus-daisyui-components"
+publish = false
 
 [features]
 default = []
@@ -17,8 +18,8 @@ demo = [
     "dioxus/router",
 ]
 # `dx --platform` selects the renderer; documentation and highlighting are shared.
-web = ["demo", "dioxus/web", "dioxus-primitives/web"]
 desktop = ["demo", "dioxus/desktop"]
+web = ["demo", "dioxus/web", "dioxus-primitives/web"]
 
 [dependencies]
 dioxus = { version = "0.7", default-features = false, features = ["lib"] }
@@ -28,7 +29,7 @@ dioxus = { version = "0.7", default-features = false, features = ["lib"] }
 dioxus-code = { version = "0.1.2", default-features = false, optional = true }
 dioxus-field = "0.10.0"
 dioxus-primitives = { version = "0.0.1", git = "https://github.com/DioxusLabs/components", rev = "8db95e8d6e024f3181547100ba74724db0793780", default-features = false, features = ["router"] }
-dioxus-registry-preview = { version = "0.3.0", optional = true, features = ["syntax-highlighting"] }
+dioxus-registry-preview = { version = "0.3.0", features = ["syntax-highlighting"], optional = true }
 # `schemaform_daisyui` renders `schemaform` forms. The Component's manifest
 # declares the same requirement for installs.
 schemaform = "0.10.0"
@@ -50,3 +51,15 @@ serde_json = "1"
 name = "demo"
 path = "src/demo/main.rs"
 required-features = ["demo"]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+
+[package.metadata.release]
+release = false

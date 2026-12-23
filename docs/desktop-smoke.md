@@ -12,7 +12,7 @@ Install the [Dioxus desktop prerequisites](https://dioxuslabs.com/learn/0.7/gett
 for your OS. Linux needs GTK 3, WebKitGTK 4.1, app indicator development libraries, and a
 graphical session. From the repository root:
 
-```shell
+```bash
 just demo build-assets
 dx serve --package dioxus-daisyui-components --bin demo --features demo --platform desktop
 ```

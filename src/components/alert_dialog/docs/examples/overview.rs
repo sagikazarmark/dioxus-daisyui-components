@@ -7,7 +7,7 @@ use crate::components::alert_dialog::{
 use crate::components::button::{Button, ButtonColor};
 
 /// A decision that cannot be dismissed by accident, from the collapsed
-/// [`AlertDialog`] component.
+/// [`AlertDialog`](fn@AlertDialog) component.
 ///
 /// There is no trigger part: the open state is the caller's, and a button that
 /// sets it is a button like any other. Inside the dialog there is no close part

@@ -6,16 +6,28 @@
 # with dioxus in it: no Component declares dioxus itself, every one of them
 # expects the consumer to already have it.
 
+# Keep the scratch consumer independent if the Registry gains a workspace.
+[workspace]
+resolver = "3"
+
 [package]
 name = "install-fixture"
 version = "0.0.0"
 edition = "2024"
+rust-version = "1.92"
 publish = false
-
-# The Registry root is a package rather than a workspace, so nothing above this
-# directory claims the fixture today. Declaring an empty workspace keeps that
-# true if the root ever gains one.
-[workspace]
 
 [dependencies]
 dioxus = "0.7"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+
+[package.metadata.release]
+release = false
