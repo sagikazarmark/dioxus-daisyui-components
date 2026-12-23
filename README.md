@@ -260,7 +260,7 @@ The closure check also installs each date Component independently. Their manifes
 `time/wasm-bindgen` so installed browser consumers receive the JS clock; native consumers keep
 the host clock. The fixture supplies only Dioxus, so it cannot fill in that requirement for them.
 
-The demo's `component_pages!` invocation in `demo/src/pages/mod.rs` is the site configuration.
+The demo's `component_pages!` invocation in `src/demo/pages/mod.rs` is the site configuration.
 It names the root Registry manifest, stable Component group IDs, and default Component module. The
 `registry_policy` test loads that invocation through the facade's validation library, adds this
 Registry's required README sections and state-bridging vocabulary, and checks the Registry-owned

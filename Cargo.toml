@@ -48,5 +48,5 @@ serde_json = "1"
 
 [[bin]]
 name = "demo"
-path = "demo/src/main.rs"
+path = "src/demo/main.rs"
 required-features = ["demo"]
