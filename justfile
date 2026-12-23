@@ -88,8 +88,12 @@ _install name *args:
     export CARGO_INCREMENTAL=0
 
     dx components "$@"
-    cargo check
-    cargo check --target wasm32-unknown-unknown
+
+    # dx runs cargo add in varying order. Resolve the finished scratch manifest
+    # once so ahash doesn't lock getrandom 0.3 alongside its wasm dependency on 0.4.
+    cargo generate-lockfile
+    cargo check --locked
+    cargo check --locked --target wasm32-unknown-unknown
 
 # `dx components add` fetches a Component dependency on this Registry from GitHub at the revision
 # its manifest pins, so a change to a Component reaches the Components that depend on it only once

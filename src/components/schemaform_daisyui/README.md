@@ -80,6 +80,12 @@ include the platform-neutral DOM bridge from
 writes resynchronise the DOM and focus moves through `document::eval`. The
 registry's widgets use that same Dioxus API or `MountedData` on both targets.
 
+If a WebAssembly build fails in `getrandom` 0.3 after `dx components add`, run
+`cargo update -p ahash` in the app and rebuild. Depending on the order `dx`
+adds dependencies, Cargo can lock `ahash` to both `getrandom` 0.3 and 0.4.
+Only the 0.4 dependency enables `wasm_js`. Re-resolving `ahash` lets both
+requirements use 0.4.
+
 Browser behavior is checked automatically. Desktop evidence is manual and
 WebView-specific; the [desktop checklist](../../../docs/desktop-smoke.md)
 includes this page's rejected-write resync and blocked-submission focus, and
