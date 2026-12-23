@@ -58,7 +58,6 @@ jobs:
         with:
           shell: devenv shell -- bash -e {0}
           message: ${{ github.sha }}
-          url: https://daisyui-components.dioxus.cc
 
   preview:
     name: Preview
