@@ -98,10 +98,15 @@ component's class names are picked up. There are no other setup steps.
 
 ### Cargo library consumption
 
-The root library can also be consumed through Cargo, but Tailwind does not scan Cargo dependency
-checkouts automatically. The consuming application must make the dependency available at a stable,
-application-controlled path (for example as a path dependency, Git submodule, or under `vendor/`
-with `cargo vendor`) and add its Component source to `tailwind.css`:
+To use the whole library, clone it into your app and add it as a path dependency:
+
+```shell
+git clone https://github.com/sagikazarmark/dioxus-daisyui-components vendor/dioxus-daisyui-components
+cargo add --path vendor/dioxus-daisyui-components
+```
+
+Tailwind does not scan Cargo dependency checkouts automatically. Add the vendored Component
+source to `tailwind.css`:
 
 ```css
 @import "tailwindcss";
