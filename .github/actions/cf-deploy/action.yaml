@@ -8,9 +8,9 @@ inputs:
   shell:
     description: Shell for running cf with the project's build toolchain.
     default: bash
-  assets-directory:
-    description: Directory containing the tested static site.
-    required: true
+  prebuilt:
+    description: Deploy the existing production Build Output without rebuilding.
+    default: "false"
   tag:
     description: Tag for the Worker version.
   message:
@@ -43,7 +43,7 @@ runs:
       shell: ${{ inputs.shell }}
       working-directory: ${{ inputs.working-directory }}
       env:
-        ASSETS_DIRECTORY: ${{ inputs.assets-directory }}
+        PREBUILT: ${{ inputs.prebuilt }}
         VERSION_TAG: ${{ inputs.tag }}
         VERSION_MESSAGE: ${{ inputs.message }}
         PUBLIC_URL: ${{ inputs.url }}

@@ -4,15 +4,12 @@ set -euo pipefail
 if [[ -z $PREVIEW_NAME && -n $PR_NUMBER ]]; then
   PREVIEW_NAME="pr-$PR_NUMBER"
 fi
-args=(previews deploy "${ASSETS_DIRECTORY:?}")
+args=(previews deploy)
+if [[ $PREBUILT == true ]]; then args+=(--prebuilt); fi
 if [[ -n $PREVIEW_NAME ]]; then args+=("--preview-name=$PREVIEW_NAME"); fi
 
-# The directory form also prints progress while packaging the static assets.
-output=$(mktemp)
-trap 'rm -f "$output"' EXIT
-WRANGLER_OUTPUT_FILE_PATH="$output" ./node_modules/.bin/cf "${args[@]}"
-result=$(jq -ces 'map(select(.type == "preview")) | last' "$output")
-preview_id=$(jq -er '.preview_id | strings | select(test("^[a-zA-Z0-9_-]+$"))' <<<"$result")
+result=$(./node_modules/.bin/cf "${args[@]}")
+preview_id=$(jq -er 'select(.type == "preview") | .preview_id | strings | select(test("^[a-zA-Z0-9_-]+$"))' <<<"$result")
 deployment_id=$(jq -er '.deployment_id | strings | select(test("^[a-zA-Z0-9_-]+$"))' <<<"$result")
 preview_urls=$(jq -c '.preview_urls // []' <<<"$result")
 deployment_urls=$(jq -c '.deployment_urls // []' <<<"$result")

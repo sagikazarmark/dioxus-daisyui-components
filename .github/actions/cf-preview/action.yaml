@@ -8,9 +8,9 @@ inputs:
   shell:
     description: Shell for running cf with the project's build toolchain.
     default: bash
-  assets-directory:
-    description: Directory containing the tested static site.
-    required: true
+  prebuilt:
+    description: Deploy existing Preview Build Output without rebuilding.
+    default: "false"
   preview-name:
     description: Preview name. Defaults to pr-<number> on pull requests, otherwise cf chooses.
   comment:
@@ -54,7 +54,7 @@ runs:
       shell: ${{ inputs.shell }}
       working-directory: ${{ inputs.working-directory }}
       env:
-        ASSETS_DIRECTORY: ${{ inputs.assets-directory }}
+        PREBUILT: ${{ inputs.prebuilt }}
         PREVIEW_NAME: ${{ inputs.preview-name }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
         COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}

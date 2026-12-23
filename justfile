@@ -120,12 +120,9 @@ pin-component-dependencies rev="":
 
     git status --short -- src/components
 
-# Install the Preview build tools and Cloudflare CLI.
-prepare-cloudflare:
-    npm ci --ignore-scripts
-
 # Build the Preview's stylesheet (Tailwind CSS and daisyUI).
-build-assets: prepare-cloudflare
+build-assets:
+    npm ci --ignore-scripts
     npm exec -- tailwindcss -i style.css -o assets/style.css --minify
 
 # Watch the Preview's stylesheet for changes.
@@ -137,12 +134,15 @@ watch-assets:
 serve *args:
     dx serve --bin preview --features preview --platform web --interactive false --open false "$@"
 
+# Assets-only Workers have no entrypoint to trigger Wrangler's custom build.
+[doc("Install the Cloudflare CLI and build the static site before deployment.")]
+prepare-cloudflare: bundle
+
 # Package the Preview in .cloudflare/output/v1.
-build: bundle
+build: prepare-cloudflare
     npm exec -- cf build
 
-# Assets-only Workers have no entrypoint to trigger Wrangler's custom build.
-[doc("Build the Preview's release bundle into dist/public.")]
+# Build the Preview's release bundle into dist/public.
 bundle: build-assets
     rm -rf dist
     dx bundle --release --platform web --debug-symbols false --out-dir dist

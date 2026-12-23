@@ -305,18 +305,18 @@ every component manifest, and a missing exclusion target fails the install.
 
 ### Deploying the Preview
 
-`just build` installs the Cloudflare CLI and Wrangler from `package-lock.json`, bundles the
-site into `dist/public`, and packages it in `.cloudflare/output/v1`. With Cloudflare
-authentication configured, deploy that output or publish a named preview:
+`just prepare-cloudflare` installs the Cloudflare CLI and Wrangler from `package-lock.json`
+and bundles the site into `dist/public`. With Cloudflare authentication configured, run
+one of the following commands to deploy to production or publish a named preview:
 
 ```shell
-npm exec -- cf deploy --prebuilt
-npm exec -- cf previews deploy dist/public --preview-name my-preview
+npm exec -- cf deploy
+npm exec -- cf previews deploy --preview-name my-preview
 ```
 
-After the browser tests pass, [CI](.github/workflows/ci.yaml) passes the tested static assets
-to [Deploy](.github/workflows/deploy.yaml). Only the deployment jobs authenticate through
-Cloudflare STS with GitHub OIDC. Pushes to `main` deploy to
+[Deploy](.github/workflows/deploy.yaml) runs independently of [CI](.github/workflows/ci.yaml).
+Each deployment job authenticates through Cloudflare STS with GitHub OIDC and runs
+`just prepare-cloudflare` before deploying. Pushes to `main` deploy to
 [daisyui-components.dioxus.cc](https://daisyui-components.dioxus.cc). Same-repository pull
 requests opened by a person get a `pr-<number>` preview and a comment with the deployment links.
 

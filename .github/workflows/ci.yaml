@@ -152,24 +152,3 @@ jobs:
             tests/browser/playwright-report
             tests/browser/test-results
           retention-days: 7
-
-      - name: Upload tested assets
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: preview-bundle
-          path: dist/public
-          if-no-files-found: error
-          retention-days: 7
-
-  deploy:
-    name: Deploy
-    needs: preview
-    if: >-
-      github.event_name == 'push' ||
-      (github.event.pull_request.head.repo.full_name == github.repository &&
-       github.event.pull_request.user.type != 'Bot')
-    permissions:
-      contents: read
-      id-token: write
-      pull-requests: write
-    uses: ./.github/workflows/deploy.yaml

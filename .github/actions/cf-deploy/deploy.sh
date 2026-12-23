@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-args=(deploy "${ASSETS_DIRECTORY:?}")
+args=(deploy)
+if [[ $PREBUILT == true ]]; then args+=(--prebuilt); fi
 if [[ -n $VERSION_TAG ]]; then args+=("--tag=$VERSION_TAG"); fi
 if [[ -n $VERSION_MESSAGE ]]; then args+=("--message=$VERSION_MESSAGE"); fi
 if [[ -n $PUBLIC_URL && ! $PUBLIC_URL =~ ^https?://[^[:space:]]+$ ]]; then
