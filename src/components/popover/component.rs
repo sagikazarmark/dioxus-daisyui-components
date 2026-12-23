@@ -219,6 +219,9 @@ pub fn Popover(
 
     let base = attributes!(div {
         class: "dropdown {side} {align} {state}",
+        // macOS WebKit focuses an ancestor on button mousedown. Keep that
+        // focus inside the popover so outside dismissal cannot precede click.
+        tabindex: "-1",
     });
     let merged = merge_attributes(vec![base, attributes]);
 

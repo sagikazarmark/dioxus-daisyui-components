@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { example, expectAxisGrows, expectAxisVaries, openPreview } from "./preview";
+import { example, expectAxisGrows, expectAxisVaries, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "button" });
@@ -49,7 +49,7 @@ test.describe("behaviour", () => {
     // the panel this example is rendered in, which is the first thing in the
     // focus order that is inside the example and not one of its buttons.
     await example(page, "interactive").focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(button).toBeFocused();
 
     await page.keyboard.press("Enter");
@@ -72,7 +72,7 @@ test.describe("behaviour", () => {
     // Tab from the button before it and focus lands on the one after it, so
     // the disabled button is passed over rather than merely refusing focus.
     await page.getByRole("button", { name: "Activate" }).focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
 
     await expect(disabled).not.toBeFocused();
     await expect(page.getByRole("button", { name: "Reset" })).toBeFocused();

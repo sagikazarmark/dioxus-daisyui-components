@@ -58,6 +58,10 @@ ADR-0017 rather than left to look like an inconsistency. daisyUI takes the point
 popover's trigger is a plain `button` with no `tabindex` attribute, so the rule does not match it.
 The interaction the rule exists for, closing on a second click, is also what a popover wants.
 
+The root has `tabindex="-1"` so that macOS WebKit, which focuses an ancestor when a button is
+clicked, keeps focus inside the popover. Otherwise the primitive can dismiss the panel before
+the trigger receives the click, reopening it. The root adds no keyboard Tab stop.
+
 **The trigger cannot be rendered as another element.** The primitive offers no `as` prop here, and
 this component does not invent one: the shape that would break daisyUI's dropdown is exactly a
 trigger carrying `tabindex`.

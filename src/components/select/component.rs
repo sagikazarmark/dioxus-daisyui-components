@@ -447,6 +447,9 @@ pub fn Select<T: Clone + PartialEq + 'static>(
 
     let base = attributes!(div {
         class: "dropdown {side} {align} {state}",
+        // macOS WebKit focuses an ancestor on button mousedown. Keep that
+        // transfer inside the scope until the listbox takes focus.
+        tabindex: (!resolved_disabled).then_some("-1"),
     });
     let focus_scope_id = use_hook(|| NEXT_FOCUS_SCOPE_ID.fetch_add(1, Ordering::Relaxed));
     let focus_locator = attributes!(div {

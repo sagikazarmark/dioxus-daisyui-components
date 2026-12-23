@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-import { axis, expectVaries, openPreview } from "./preview";
+import { axis, expectVaries, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "schemaform_daisyui" });
@@ -108,7 +108,7 @@ test.describe("controls", () => {
     await compact.locator('button[type="submit"]').click();
     await expect(compact.locator('[data-submitted]')).toHaveText('{"active":false,"tags":["one"]}');
     await compact.getByRole("button", {name:"Set Name",exact:true}).focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(name).toBeFocused();
     await page.setViewportSize({width:960,height:640});
     const overflow = await compact.evaluate(element => element.scrollWidth > element.clientWidth);

@@ -6,6 +6,7 @@ import {
   example,
   expectVaries,
   openPreview,
+  tabKey,
 } from "./preview";
 
 declare global {
@@ -94,9 +95,9 @@ test("an uncontrolled drawer traps focus, restores it after Escape, and dismisse
   expect(await page.evaluate(() => window.drawerFocusVisibility)).toEqual([
     "visible",
   ]);
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(tabKey(page));
   await expect(settings).toBeFocused();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(tabKey(page));
   await expect(dashboard).toBeFocused();
 
   await page.keyboard.press("Escape");

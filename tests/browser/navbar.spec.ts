@@ -7,6 +7,7 @@ import {
   expectGrows,
   expectVaries,
   openPreview,
+  tabKey,
 } from "./preview";
 
 test.beforeEach(async ({ page }) => {
@@ -186,10 +187,10 @@ test.describe("styling", () => {
 test.describe("behaviour", () => {
   test("the whole bar is one tab stop", async ({ page }) => {
     await overview(page).focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(trigger(page, "Inputs")).toBeFocused();
 
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(trigger(page, "Home")).not.toBeFocused();
     await expect(trigger(page, "Information")).not.toBeFocused();
   });

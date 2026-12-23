@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { axis, computedStyle, example, expectAxisVaries, expectVaries, openPreview } from "./preview";
+import { axis, computedStyle, example, expectAxisVaries, expectVaries, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "radio_group" });
@@ -95,7 +95,7 @@ test.describe("behaviour", () => {
     // item outright, which is what makes the tab-stop half of this assertion
     // mean anything: the whole group takes one stop, on the chosen item.
     await states.focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(radio(page, "Standard")).toBeFocused();
 
     // Native radio-group behaviour, which the primitive reproduces: an arrow
@@ -119,7 +119,7 @@ test.describe("behaviour", () => {
 
     // Tabbing again leaves the group entirely rather than walking its items,
     // which is the other half of one tab stop.
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(radio(page, "Priority")).not.toBeFocused();
     await expect(radio(page, "Standard")).not.toBeFocused();
     await expect(focusExits(page)).toHaveText("1");

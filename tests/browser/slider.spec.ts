@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { computedStyle, example, expectGrows, expectVaries, openPreview } from "./preview";
+import { computedStyle, example, expectGrows, expectVaries, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "slider" });
@@ -147,7 +147,7 @@ test.describe("styling", () => {
       await expect(handle).toHaveCSS("border-top-color", "rgb(12, 34, 56)");
     }
     await handles.first().focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(handles.last()).toBeFocused();
     await expect(handles.last()).toHaveCSS("outline-width", "2px");
     await expect(handles.last()).toHaveCSS("outline-offset", "2px");
@@ -350,7 +350,7 @@ test.describe("behaviour", () => {
     await expect(thumb).toHaveAttribute("aria-disabled", "true");
 
     await toggle.focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
 
     await expect(thumb).not.toBeFocused();
     await expect(next).toBeFocused();
@@ -359,7 +359,7 @@ test.describe("behaviour", () => {
     await expect(thumb).not.toHaveAttribute("aria-disabled");
 
     await toggle.focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(thumb).toBeFocused();
   });
 
@@ -410,12 +410,12 @@ test.describe("behaviour", () => {
     const focusExits = page.getByTestId("range-slider-focus-exits");
 
     await start.focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
 
     await expect(end).toBeFocused();
     await expect(focusExits).toHaveText("0");
 
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(page.locator("#toggle-disabled-slider")).toBeFocused();
     await expect(focusExits).toHaveText("1");
   });

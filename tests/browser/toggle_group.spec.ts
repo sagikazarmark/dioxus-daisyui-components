@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { computedStyle, example, expectAxisGrows, expectAxisVaries, openPreview } from "./preview";
+import { computedStyle, example, expectAxisGrows, expectAxisVaries, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "toggle_group" });
@@ -122,7 +122,7 @@ test.describe("behaviour", () => {
     // in, rather than set outright: a `focus()` on the item would make any
     // assertion about the focus order say nothing.
     await example(page, "orientation").focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(items.nth(0)).toBeFocused();
 
     await page.keyboard.press("ArrowRight");
@@ -138,7 +138,7 @@ test.describe("behaviour", () => {
 
     // One tab stop: tabbing again leaves the group rather than walking through
     // the rest of it.
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(items.nth(0)).not.toBeFocused();
     await expect(items.nth(1)).not.toBeFocused();
     await expect(items.nth(2)).not.toBeFocused();
