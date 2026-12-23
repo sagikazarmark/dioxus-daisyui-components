@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { computedStyle, expectAxisGrows, expectAxisVaries, openPreview } from "./preview";
+import { computedStyle, expectAxisGrows, expectAxisVaries, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "checkbox" });
@@ -95,7 +95,7 @@ test.describe("behaviour", () => {
     // rather than set on this one outright: `locator.press` would focus it
     // first, which makes any assertion about focus say nothing.
     await checkbox(page, "Indeterminate").focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(toggle).toBeFocused();
 
     // ARIA says the space bar is what changes a checkbox, and the primitive
@@ -121,7 +121,7 @@ test.describe("behaviour", () => {
     await expect(commits(page)).toHaveText("2");
     await expect(focusExits(page)).toHaveText("0");
 
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(focusExits(page)).toHaveText("1");
   });
 
@@ -141,7 +141,7 @@ test.describe("behaviour", () => {
     // Tab from the checkbox before it and focus lands past both disabled ones,
     // so they are passed over rather than merely refusing focus.
     await checkbox(page, "Indeterminate").focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
 
     await expect(disabled).not.toBeFocused();
     await expect(checkbox(page, "Disabled checked")).not.toBeFocused();

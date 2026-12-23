@@ -16,7 +16,7 @@ use theme::Theme;
 const STYLE: Asset = asset!("assets/style.css");
 
 fn main() {
-    dioxus::launch(Preview);
+    dioxus::launch(Demo);
 }
 
 use route::Route;
@@ -98,7 +98,7 @@ pub fn page_url(page: &PageDescriptor, theme: Theme) -> String {
 }
 
 #[component]
-fn Preview() -> Element {
+fn Demo() -> Element {
     rsx! {
         document::Stylesheet { href: STYLE }
 

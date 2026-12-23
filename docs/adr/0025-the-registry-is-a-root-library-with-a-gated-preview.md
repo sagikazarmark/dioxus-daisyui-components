@@ -1,6 +1,8 @@
 # The registry is a root library with a gated preview
 
 The single-package workspace and authoring layout in this decision are superseded by ADR-0026.
+The binary and feature have since been renamed to `demo`, with sources in `src/demo/`
+and Dioxus build output in `target/dx/demo/`.
 
 The repository root is one unpublished Cargo package named `dioxus-daisyui-components`. Its library
 exports the Components authored under `src/components/<name>/`, and its explicit `preview`

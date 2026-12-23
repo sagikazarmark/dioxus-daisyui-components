@@ -1,65 +1,73 @@
 { config, pkgs, ... }:
 
+let
+  demoPort = toString config.processes."demo:serve".ports.http.value;
+in
 {
   dotenv.enable = true;
 
-  # The Preview's syntax highlighting compiles arborium's tree-sitter runtime
-  # for wasm32, and `cc` needs a clang that targets it. Nix's wrapped clang
-  # adds host flags a wasm target rejects, so this is the unwrapped one
-  # (ADR-0033).
-  env.CC_wasm32_unknown_unknown = "${pkgs.llvmPackages.clang-unwrapped}/bin/clang";
+  env = {
+    # The demo's syntax highlighting compiles arborium's tree-sitter runtime
+    # for wasm32, and `cc` needs a clang that targets it. Nix's wrapped clang
+    # adds host flags a wasm target rejects, so this is the unwrapped one
+    # (ADR-0033).
+    CC_wasm32_unknown_unknown = "${pkgs.llvmPackages.clang-unwrapped}/bin/clang";
+    PLAYWRIGHT_BASE_URL = "http://127.0.0.1:${demoPort}";
+
+    CF_SEND_TELEMETRY = "false";
+    WRANGLER_SEND_METRICS = "false";
+  };
 
   packages = with pkgs; [
     just
     jq
 
-    lld
     cargo-audit
     cargo-deny
     cargo-release
     cargo-watch
   ];
 
-  # `dx`, wasm-bindgen and wasm-opt at the versions Cargo.lock pins.
-  # `devenv up` serves the Preview with hot reload (process `dioxus`), next to
-  # the stylesheet watcher (process `preview-css`).
+  browsers.playwright = {
+    enable = true;
+    packageLock = ./tests/browser/package-lock.json;
+  };
+
   dioxus = {
     enable = true;
-
     cargoLock = ./Cargo.lock;
-
-    serve = {
-      enable = true;
-      extraArgs = [
-        "--platform"
-        "web"
-      ];
-    };
   };
-
-  processes.preview-css = {
-    exec = "npm ci && exec npm run watch";
-    cwd = config.devenv.root;
-  };
-
-  # Deploys the Preview (`just preview-deploy`, `just preview-upload`).
-  wrangler.enable = true;
 
   languages = {
     rust = {
       enable = true;
       channel = "stable";
       targets = [ "wasm32-unknown-unknown" ];
+
+      lld.enable = true;
     };
 
     javascript = {
       enable = true;
-
       npm.enable = true;
     };
+  };
 
-    tailwindcss = {
-      enable = true;
+  tasks."demo:assets" = {
+    description = "Build the demo's stylesheet";
+    exec = "just demo build-assets";
+  };
+
+  processes = {
+    "demo:assets" = {
+      after = [ "demo:assets" ];
+      exec = "just demo watch-assets";
+    };
+
+    "demo:serve" = {
+      after = [ "devenv:processes:demo:assets@started" ];
+      ports.http.allocate = 8080;
+      exec = "just demo serve --port ${demoPort}";
     };
   };
 }

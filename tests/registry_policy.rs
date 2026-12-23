@@ -15,7 +15,7 @@ fn root() -> PathBuf {
 #[test]
 fn component_documentation_follows_registry_policy() {
     let mut validation = load_site_from_catalog(
-        &root().join("src/preview/pages/mod.rs"),
+        &root().join("src/demo/pages/mod.rs"),
         &MarkdownOptions::default(),
     );
     let state_bridging = Regex::new("Tier [12]|no state to bridge").unwrap();

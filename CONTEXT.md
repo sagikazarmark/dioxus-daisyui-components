@@ -19,7 +19,8 @@ app's source tree.
 
 **Preview**:
 The Dioxus documentation app that exercises every Component. It is the acceptance test.
-_Avoid_: demo, example app, playground
+The executable, `just` module, devenv processes, and CI jobs call it `demo`.
+_Avoid_: example app, playground
 
 **Component page**:
 One Component's page in the Preview: a list of Examples that between them render every value

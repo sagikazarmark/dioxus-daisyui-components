@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { computedStyle, example, openPreview } from "./preview";
+import { computedStyle, example, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "breadcrumbs" });
@@ -123,7 +123,7 @@ test.describe("accessibility", () => {
 
     await panel.focus();
     for (let index = 0; index < (await links.count()); index++) {
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(tabKey(page));
       const link = links.nth(index);
       await expect(link).toBeFocused();
       await expect(link).toHaveCSS("outline-style", "solid");

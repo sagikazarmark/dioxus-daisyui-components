@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { axisTriggers, computedStyle, expectAxisVaries, openPreview } from "./preview";
+import { axisTriggers, computedStyle, expectAxisVaries, openPreview, tabKey } from "./preview";
 
 declare global {
   interface Window {
@@ -186,12 +186,12 @@ test.describe("behaviour", () => {
     // Opening moved focus into the dialog, onto the first control in it.
     await expect(cancel).toBeFocused();
 
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(remove).toBeFocused();
 
     // Tabbing off the last control comes back to the first rather than walking
     // behind the dialog.
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(cancel).toBeFocused();
 
     await page.keyboard.press("Escape");

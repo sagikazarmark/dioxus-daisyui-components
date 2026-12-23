@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { computedStyle, expectGrows, expectVaries, openPreview } from "./preview";
+import { computedStyle, expectGrows, expectVaries, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "combobox" });
@@ -83,7 +83,7 @@ test.describe("structure", () => {
 
   test("the closed combobox is one tab stop, list and all", async ({ page }) => {
     await input(page).focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(page.locator("#after")).toBeFocused();
   });
 });
@@ -331,7 +331,7 @@ test.describe("behaviour", () => {
     await expect(commits).toHaveText("1");
     await expect(focusExits).toHaveText("0");
 
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(page.locator("#after")).toBeFocused();
     await expect(focusExits).toHaveText("1");
   });

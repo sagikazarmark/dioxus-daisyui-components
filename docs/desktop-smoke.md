@@ -13,9 +13,8 @@ for your OS. Linux needs GTK 3, WebKitGTK 4.1, app indicator development librari
 graphical session. From the repository root:
 
 ```shell
-npm install
-npm run build
-dx serve --package dioxus-daisyui-components --bin preview --features preview --platform desktop
+just demo build-assets
+dx serve --package dioxus-daisyui-components --bin demo --features demo --platform desktop
 ```
 
 Record the date, commit, OS, WebView version, and tester. Open each Component page from the

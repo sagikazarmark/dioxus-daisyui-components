@@ -6,6 +6,7 @@ import {
   expectGrows,
   expectVaries,
   openPreview,
+  tabKey,
 } from "./preview";
 
 test.beforeEach(async ({ page }) => {
@@ -136,7 +137,7 @@ test.describe("structure", () => {
     // is open, and an option per row. Hidden, none of them is focusable, so a
     // closed select is the trigger and nothing else.
     await trigger(page).focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(page.locator("#after")).toBeFocused();
   });
 });
@@ -478,12 +479,12 @@ test.describe("behaviour", () => {
     await expect(focusExits).toHaveText("1");
 
     await trigger(page).focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(page.locator("#after")).toBeFocused();
     await expect(focusExits).toHaveText("2");
 
     await trigger(page).focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(page.locator("#after")).toBeFocused();
     await expect(focusExits).toHaveText("3");
   });

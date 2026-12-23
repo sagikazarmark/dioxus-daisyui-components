@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { axis, expectVaries, openPreview } from "./preview";
+import { axis, expectVaries, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "popover" });
@@ -120,7 +120,7 @@ test.describe("behaviour", () => {
 
     // Tabbing off the last control inside a modal panel comes back round to the
     // panel rather than walking on into the page behind it.
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(page.locator("#outside")).not.toBeFocused();
     await expect(page.locator("#modal [role='dialog'] :focus")).toBeAttached();
 
@@ -131,7 +131,7 @@ test.describe("behaviour", () => {
     await page.getByRole("button", { name: "Not modal", exact: true }).click();
     await page.locator("#modeless-only").focus();
 
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(page.locator("#outside")).toBeFocused();
   });
 

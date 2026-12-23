@@ -8,6 +8,7 @@ import {
   expectAxisVaries,
   expectVaries,
   openPreview,
+  tabKey,
 } from "./preview";
 
 test.beforeEach(async ({ page }) => {
@@ -88,10 +89,10 @@ test.describe("behaviour", () => {
   // says so.
   test("every control is its own tab stop", async ({ page }) => {
     await example(page, "overview").focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(control(page, "#overview", "Cut")).toBeFocused();
 
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(control(page, "#overview", "Copy")).toBeFocused();
   });
 

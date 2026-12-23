@@ -1,23 +1,31 @@
-set ignore-comments := true
+set lazy
+set default-list
+set ignore-comments
+
+# The demo app: `just demo <recipe>`.
+mod demo
 
 # The URL a Component dependency on this Registry names.
 registry_url := "https://github.com/sagikazarmark/dioxus-daisyui-components.git"
 
-# List the recipes.
-[private]
-default:
-    @just --list --unsorted
-
-# Run the CI jobs (the Preview's included; deploying it is not).
-ci: fmt clippy test doc install preview-build test-browser
+# Run the CI checks.
+ci: fmt clippy test doc audit deny install demo::test demo::build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! devenv processes status demo:serve >/dev/null 2>&1; then
+        devenv up -d demo:serve
+        trap 'devenv down' EXIT
+    fi
+    devenv processes wait
+    devenv shell -- just demo e2e
 
 # Check formatting.
 fmt:
     cargo fmt --all --check
 
 # Not `--all-features`: `desktop` links the system WebView, which `web` does not need to lint the
-# same Preview source.
-[doc("Run clippy over the library and the browser Preview.")]
+# same demo source.
+[doc("Run clippy over the library and the browser demo.")]
 clippy:
     cargo clippy --all-targets --features web --locked -- --deny warnings
 
@@ -87,8 +95,12 @@ _install name *args:
     export CARGO_INCREMENTAL=0
 
     dx components "$@"
-    cargo check
-    cargo check --target wasm32-unknown-unknown
+
+    # dx runs cargo add in varying order. Resolve the finished scratch manifest
+    # once so ahash doesn't lock getrandom 0.3 alongside its wasm dependency on 0.4.
+    cargo generate-lockfile
+    cargo check --locked
+    cargo check --locked --target wasm32-unknown-unknown
 
 # `dx components add` fetches a Component dependency on this Registry from GitHub at the revision
 # its manifest pins, so a change to a Component reaches the Components that depend on it only once
@@ -115,77 +127,10 @@ pin-component-dependencies rev="":
 
     git status --short -- src/components
 
-# Build the Preview's stylesheet (Tailwind CSS and daisyUI) into assets/style.css.
-preview-css:
-    npm ci
-    npm run build
-
-# Build the Preview's web bundle into dist (dist/public is what the Worker serves).
-preview-build: preview-css
-    dx bundle --release --platform web --debug-symbols false --out-dir dist
-
-# Seam 2's behavioural specs: computed styles, class merging, focus and ARIA on chromium, firefox
-# and webkit. They run in the Playwright image of the `@playwright/test` version
-# tests/browser/package-lock.json pins, which ships the browsers that release was tested against,
-# so Docker has to be running. The rendering specs skip themselves here: they need the recording
-# pass only `just check-browser` performs. Arguments go to `playwright test`.
-[doc("Drive the built Preview (`just preview-build`) with the behavioural browser specs.")]
-[positional-arguments]
-test-browser *args:
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    version="$(jq --raw-output --exit-status '.packages["node_modules/@playwright/test"].version' tests/browser/package-lock.json)"
-
-    # Rootless Podman maps `--user` to a subordinate ID that cannot write to the checkout;
-    # keep-id maps the caller's own instead. Docker has no such option and needs none.
-    userns=()
-    if docker version 2>/dev/null | grep -qi podman; then
-        userns=(--userns=keep-id)
-    fi
-
-    docker run --rm --init \
-        "${userns[@]}" \
-        --platform linux/amd64 \
-        --ipc=host \
-        --volume "$PWD:/registry" \
-        --workdir /registry/tests/browser \
-        --user "$(id -u):$(id -g)" \
-        --env HOME=/tmp \
-        --env CI \
-        --env DIST=/registry/dist/public \
-        "mcr.microsoft.com/playwright:v$version-noble" \
-        sh -c 'npm ci --no-audit --no-fund && exec npx playwright test "$@"' playwright "$@"
-
-# The whole of Seam 2, screenshot comparisons included: builds the Preview at the base commit and
+# The whole of Seam 2, screenshot comparisons included: builds the demo at the base commit and
 # at the change, and drives both in the pinned Playwright container, so Docker has to be running.
 # Takes `--base <ref>`, `--reuse`, and arguments for `playwright test`; see the script.
 [doc("Run the whole browser seam, rendering included, in the pinned container.")]
 [positional-arguments]
 check-browser *args:
     ./scripts/check-browser.sh "$@"
-
-# Deploy the built Preview (`just preview-build`) to Cloudflare, with CLOUDFLARE_ACCOUNT_ID and
-# CLOUDFLARE_API_TOKEN from the environment.
-[doc("Deploy the built Preview to production.")]
-preview-deploy:
-    wrangler deploy
-
-# Upload the built Preview (`just preview-build`) as a preview version under the `pr-<number>`
-# alias, without deploying it, and print wrangler's version-upload entry (JSON, with `preview_url`
-# and `preview_alias_url`). Needs the same environment as `preview-deploy`.
-[doc("Upload the built Preview as a pull request version.")]
-preview-upload pull_request commit:
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    tag="$(cut -c1-7 <<<"{{ commit }}")"
-    output="$(mktemp)"
-    trap 'rm -f "$output"' EXIT
-
-    WRANGLER_OUTPUT_FILE_PATH="$output" wrangler versions upload \
-        --tag "$tag" \
-        --message "Preview for PR #{{ pull_request }} ($tag)" \
-        --preview-alias "pr-{{ pull_request }}" >&2
-
-    jq --compact-output --exit-status 'select(.type == "version-upload")' "$output"

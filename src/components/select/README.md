@@ -130,6 +130,10 @@ child blur do not themselves imply Focus Exit; when the pinned Primitive closes 
 focus consequently lands on the document body, that actual departure does. Neither Commit nor
 Focus Exit infers form touched, blurred, validation, or other form-library semantics.
 
+The enabled root has `tabindex="-1"`. On macOS WebKit a click on a focused button can move
+focus to an ancestor before the listbox opens. The root keeps that transfer inside the scope
+without adding a keyboard Tab stop.
+
 `Select` resolves metadata once and carries it to `SelectTrigger` through private Compound context.
 `meta.attributes_for(...)` lands on the trigger button because that is the interactive control and
 the element Field focus requests reach. Its surface emits native `disabled` and `name`, but omits

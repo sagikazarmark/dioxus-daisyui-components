@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { computedStyle, expectAxisVaries, openPreview } from "./preview";
+import { computedStyle, expectAxisVaries, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "switch" });
@@ -129,7 +129,7 @@ test.describe("behaviour", () => {
     // than set on this one outright: `locator.press` would focus it first,
     // which makes any assertion about focus say nothing.
     await switchControl(page, "On").focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(toggle).toBeFocused();
 
     // ARIA says the space bar is what changes a switch, and the primitive
@@ -155,7 +155,7 @@ test.describe("behaviour", () => {
     await expect(commits(page)).toHaveText("2");
     await expect(focusExits(page)).toHaveText("0");
 
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(focusExits(page)).toHaveText("1");
   });
 
@@ -174,7 +174,7 @@ test.describe("behaviour", () => {
     // Tab from the switch before it and focus lands past both disabled ones,
     // so they are passed over rather than merely refusing focus.
     await switchControl(page, "On").focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
 
     await expect(disabled).not.toBeFocused();
     await expect(switchControl(page, "Disabled on")).not.toBeFocused();

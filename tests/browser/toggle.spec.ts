@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { computedStyle, example, expectAxisGrows, expectAxisVaries, openPreview } from "./preview";
+import { computedStyle, example, expectAxisGrows, expectAxisVaries, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "toggle" });
@@ -81,12 +81,12 @@ test.describe("behaviour", () => {
     await released.press("Space");
     await expect(released).toHaveAttribute("aria-pressed", "true");
     await expect(released).toHaveCSS("outline-style", "solid");
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(released).toHaveCSS("background-color", pressedPaint);
     expect(await released.getAttribute("class")).toBe(classes);
     await released.press("Space");
     await expect(released).toHaveAttribute("aria-pressed", "false");
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(released).toHaveCSS("background-color", releasedPaint);
   });
 
@@ -120,7 +120,7 @@ test.describe("behaviour", () => {
     // Tab from the toggle before it and focus lands past both disabled ones, so
     // they are passed over rather than merely refusing focus.
     await page.locator("#pressed").focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(disabled).not.toBeFocused();
     await expect(page.locator("#disabled-pressed")).not.toBeFocused();
 

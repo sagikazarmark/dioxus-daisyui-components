@@ -55,6 +55,12 @@ export async function openPreview(
     },
     motion,
   );
+
+  // The Preview inserts its stylesheet at launch. The catalog can be ready
+  // one network request before daisyUI's rules apply to the page.
+  await page.waitForFunction(
+    () => getComputedStyle(document.documentElement).getPropertyValue("--color-base-100") !== "",
+  );
 }
 
 /**

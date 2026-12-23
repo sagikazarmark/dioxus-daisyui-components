@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { axis, computedStyle, expectAxisGrows, openPreview } from "./preview";
+import { axis, computedStyle, expectAxisGrows, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "tabs" });
@@ -265,19 +265,19 @@ test.describe("behaviour", () => {
     // Roving focus: the whole row is one stop in the document's tab order, so
     // tabbing off the active tab lands on the panel rather than on the next
     // tab in the row.
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(activePanel(page)).toBeFocused();
 
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(page.locator("#after")).toBeFocused();
 
     // And back the same way, which says the panel sits in the order between
     // the row and what follows it: the announcement order a tabbed interface
     // is expected to have.
-    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press(`Shift+${tabKey(page)}`);
     await expect(activePanel(page)).toBeFocused();
 
-    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press(`Shift+${tabKey(page)}`);
     await expect(tab(page, "Overview")).toBeFocused();
   });
 

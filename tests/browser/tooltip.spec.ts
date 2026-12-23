@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { computedStyle, example, expectVaries, openPreview } from "./preview";
+import { computedStyle, example, expectVaries, openPreview, tabKey } from "./preview";
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, { component: "tooltip" });
@@ -94,7 +94,7 @@ test.describe("behaviour", () => {
     const bubble = overview.getByRole("tooltip");
 
     await overview.focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(page));
     await expect(trigger).toBeFocused();
     await expect(bubble).toBeVisible();
 
