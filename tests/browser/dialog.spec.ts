@@ -226,6 +226,46 @@ test.describe("behaviour", () => {
       .toBe(false);
     await expect(page.locator("[data-inert-by]")).toHaveCount(0);
   });
+
+  for (const action of ["cancel", "Escape", "unmount"]) {
+    test(`a stacked alert dialog takes over a sibling branch and releases it on ${action}`, async ({
+      page,
+    }) => {
+      await dismissShowcase(page);
+      const fixture = page.locator("#stacked-dialogs");
+      await fixture.evaluate((element) => element.removeAttribute("hidden"));
+      const background = fixture.getByText("Open editor");
+      const editor = fixture.getByText("Discard changes", { exact: true });
+      const branch = fixture.locator("#confirmation-branch");
+      const cancel = fixture.getByText("Keep editing");
+      const unmount = fixture.getByText("Unmount");
+
+      await background.click();
+      await expect(branch).toHaveAttribute("inert", "");
+      await editor.focus();
+      await page.keyboard.press("Enter");
+      await expect(cancel).toBeFocused();
+      expect(await editor.evaluate((element) => element.closest("[inert]") !== null)).toBe(true);
+      await expect(background).toHaveAttribute("inert", "");
+      await page.keyboard.press(tabKey(page));
+      await expect(unmount).toBeFocused();
+
+      if (action === "Escape") await page.keyboard.press("Escape");
+      else if (action === "cancel") await cancel.click();
+      else await unmount.click();
+      await expect(cancel).toHaveCount(0);
+      await expect(branch).toHaveAttribute("inert", "");
+      await expect(background).toHaveAttribute("inert", "");
+      // Only a regular close runs the primitive's focus restoration.
+      if (action === "unmount") await editor.focus();
+      await expect(editor).toBeFocused();
+      await fixture.getByText("Close editor").click();
+      await expect(background).not.toHaveAttribute("inert");
+      await expect(branch).not.toHaveAttribute("inert");
+      await expect(fixture.locator("#app-inert")).toHaveAttribute("inert");
+      await expect(page.locator("[data-inert-by]")).toHaveCount(0);
+    });
+  }
 });
 
 test.describe("motion", () => {

@@ -15,59 +15,75 @@ use dioxus_primitives::merge_attributes;
 /// so the walk climbs from the dialog to `<body>`, marking each ancestor's
 /// other children.
 ///
-/// Every element marked is tagged with the marking dialog's id in
-/// `data-inert-by`, space-separated when two dialogs mark the same element.
-/// Unwinding removes only that dialog's id and clears `inert` only when no
-/// ids remain, which is what lets this dialog stack over an open `dialog` and
-/// close without freeing the content the one underneath still covers — and
-/// what keeps `inert` the application set itself, which carries no tag,
-/// untouched.
+/// Only the top modal marks the page. Clear the previous walk first: it may
+/// have marked an ancestor of the new modal, even before that modal mounted.
+/// The tag distinguishes our marks from the application's own `inert`.
 ///
 /// A copy of the dialog's blob rather than an import of it: components
 /// install independently, so each carries its own. Carried at all until the
 /// Primitive grows the behaviour; the README's Deviations entry is where its
 /// edges are recorded.
 const INERT_JS: &str = r#"
-    const id = await dioxus.recv();
-    const mark = await dioxus.recv();
+    const [previous, id] = await dioxus.recv();
 
-    // Unwind before marking, so a rerun never leaves a tag on an element a
-    // fresh walk would no longer reach.
     for (const element of document.querySelectorAll("[data-inert-by]")) {
-        const ids = element.getAttribute("data-inert-by").split(" ").filter(Boolean);
-        if (!ids.includes(id)) continue;
-        const rest = ids.filter((other) => other !== id);
-        if (rest.length > 0) {
-            element.setAttribute("data-inert-by", rest.join(" "));
-        } else {
-            element.removeAttribute("data-inert-by");
-            element.inert = false;
-        }
+        if (element.getAttribute("data-inert-by") !== previous) continue;
+        element.removeAttribute("data-inert-by");
+        element.inert = false;
     }
 
-    if (mark) {
-        let node = document.getElementById(id);
-        while (node && node !== document.body && node.parentElement) {
-            for (const sibling of node.parentElement.children) {
-                if (sibling === node) continue;
-                // Inert with no tag is the application's own; leave it be.
-                if (sibling.inert && !sibling.hasAttribute("data-inert-by")) continue;
-                const ids = (sibling.getAttribute("data-inert-by") ?? "").split(" ").filter(Boolean);
-                if (!ids.includes(id)) ids.push(id);
-                sibling.setAttribute("data-inert-by", ids.join(" "));
-                sibling.inert = true;
-            }
-            node = node.parentElement;
+    let node = id === null ? null : document.getElementById(id);
+    while (node && node !== document.body && node.parentElement) {
+        for (const sibling of node.parentElement.children) {
+            if (sibling === node || sibling.inert) continue;
+            sibling.setAttribute("data-inert-by", id);
+            sibling.inert = true;
         }
+        node = node.parentElement;
     }
 "#;
 
-/// Runs [`INERT_JS`] for one dialog: marks the content outside it when `mark`,
-/// unwinds the dialog's own marks either way.
-fn set_inert(id: String, mark: bool) {
-    let eval = document::eval(INERT_JS);
-    let _ = eval.send(id);
-    let _ = eval.send(mark);
+/// Dialog and AlertDialog install independently. Both use this same root
+/// context type so sibling branches share one stack. Key it by scope so an
+/// id change updates the walk without changing the order the modals opened.
+fn use_modal_layer(
+    id: Memo<String>,
+    active: impl Fn() -> bool + 'static,
+) -> impl Fn() -> bool + Copy {
+    let scope = dioxus_core::current_scope_id();
+    let mut stack = use_root_context(|| {
+        CopyValue::new_in_scope(Vec::<(ScopeId, String)>::new(), ScopeId::ROOT)
+    });
+    let mut update = move |id: Option<String>| {
+        let mut layers = stack.write();
+        let previous = layers.last().map(|(_, id)| id.clone());
+        let index = layers.iter().position(|(owner, _)| *owner == scope);
+        match (index, id) {
+            (None, Some(id)) => layers.push((scope, id)),
+            (Some(i), Some(id)) => layers[i].1 = id,
+            (Some(i), None) => {
+                layers.remove(i);
+            }
+            (None, None) => return,
+        }
+        let current = layers.last().map(|(_, id)| id);
+        if current != previous.as_ref() {
+            let _ = document::eval(INERT_JS).send((previous, current));
+        }
+    };
+    use_effect(move || update(active().then(&*id)));
+    use_drop(move || update(None));
+
+    // The primitive's document listeners also see focus, pointer and Escape
+    // events in the modal above this one. Ignore their dismissal requests.
+    move || {
+        stack
+            .read()
+            .iter()
+            .rev()
+            .skip(1)
+            .any(|(owner, _)| *owner == scope)
+    }
 }
 
 /// daisyUI's placement axis for an alert dialog, which places the box within the
@@ -280,35 +296,7 @@ pub fn AlertDialogRoot(
     let generated_id = use_alert_dialog_id();
     let dialog_id = use_memo(move || id().unwrap_or_else(&*generated_id));
 
-    // The id the last run marked under. The unwind in INERT_JS can only name
-    // the id it is given, so an `id` prop that changes while the dialog is
-    // open would strand marks under the old one unless that one is remembered
-    // and unwound first.
-    let mut marked_id = use_signal(|| None::<String>);
-
-    // While the dialog is open, everything outside it is marked `inert` — the
-    // half of modality the primitive's Tab trap does not cover (see
-    // INERT_JS). Unconditional where the dialog's is gated on `is_modal`,
-    // because an alert dialog is always modal.
-    use_effect(move || {
-        let id = dialog_id();
-        let mark = open().unwrap_or(uncontrolled());
-        if let Some(previous) = marked_id.peek().clone()
-            && previous != id
-        {
-            set_inert(previous, false);
-        }
-        marked_id.set(Some(id.clone()));
-        set_inert(id, mark);
-    });
-
-    // A dialog can leave the document without ever closing; unwinding from
-    // drop keeps its marks from outliving it.
-    use_drop(move || {
-        if let Some(id) = marked_id.peek().clone() {
-            set_inert(id, false);
-        }
-    });
+    let covered = use_modal_layer(dialog_id, move || open().unwrap_or(uncontrolled()));
 
     // Both are read here rather than inside the markup, and eagerly rather
     // than only when the other is absent, so that this component subscribes to
@@ -331,7 +319,10 @@ pub fn AlertDialogRoot(
         alert_dialog::AlertDialogRoot {
             id: Some(dialog_id()),
             open: Some(is_open),
-            on_open_change: move |open| {
+            on_open_change: move |open: bool| {
+                if !open && covered() {
+                    return;
+                }
                 uncontrolled.set(open);
                 on_open_change.call(open);
             },
