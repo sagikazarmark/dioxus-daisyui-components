@@ -2,9 +2,44 @@ use dioxus::prelude::*;
 use dioxus_field::FieldContext;
 
 use crate::components::{
+    alert_dialog::{AlertDialog, AlertDialogCancel, AlertDialogTitle},
+    dialog::{Dialog, DialogTitle},
     field::Field,
     radio_group::{RadioGroup, RadioItem},
 };
+
+/// Keep both branches mounted even when the primitive removes a closed modal.
+#[component]
+pub fn StackedDialogs() -> Element {
+    let mut open = use_signal(|| false);
+    let mut confirming = use_signal(|| false);
+    let mut mounted = use_signal(|| true);
+
+    rsx! {
+        div { id: "stacked-dialogs", hidden: true,
+            button { onclick: move |_| open.set(true), "Open editor" }
+            div { inert: true, id: "app-inert" }
+            div {
+                Dialog { open: Some(open()), on_open_change: move |next| open.set(next),
+                    DialogTitle { "Editor" }
+                    button { onclick: move |_| confirming.set(true), "Discard changes" }
+                    button { onclick: move |_| open.set(false), "Close editor" }
+                }
+            }
+            div { id: "confirmation-branch",
+                if mounted() {
+                    AlertDialog {
+                        open: Some(confirming()),
+                        on_open_change: move |next| confirming.set(next),
+                        AlertDialogTitle { "Discard changes?" }
+                        AlertDialogCancel { "Keep editing" }
+                        button { onclick: move |_| mounted.set(false), "Unmount" }
+                    }
+                }
+            }
+        }
+    }
+}
 
 /// Offscreen controls for focus behavior that requires a real browser.
 #[component]

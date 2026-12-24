@@ -168,6 +168,9 @@ fn Component(component: ComponentPage, theme: Theme) -> Element {
                 if descriptor.id == "radio_group" {
                     fixtures::RadioGroupFocusFixtures {}
                 }
+                if descriptor.id == "dialog" {
+                    fixtures::StackedDialogs {}
+                }
             }
         }
     }
