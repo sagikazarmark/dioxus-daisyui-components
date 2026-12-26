@@ -45,8 +45,17 @@ jobs:
         run: just demo test
 
   e2e:
-    name: E2E
-    runs-on: ubuntu-latest
+    name: E2E (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            projects: --project=chromium --project=firefox --project=rendering
+          # Linux WPE times out on every page, exhausting the six-hour job limit.
+          - runner: macos-latest
+            projects: --project=webkit
 
     steps:
       - *checkout
@@ -59,7 +68,7 @@ jobs:
           devenv processes wait
 
       - name: Run e2e tests
-        run: just demo e2e
+        run: just demo e2e ${{ matrix.projects }}
 
       - name: Stop demo
         if: always()
@@ -69,6 +78,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: demo-e2e
+          name: demo-e2e-${{ matrix.runner }}
           path: demo/build/playwright
           retention-days: 7
