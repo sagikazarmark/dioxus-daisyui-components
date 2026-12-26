@@ -2,6 +2,21 @@ set lazy
 set default-list
 set ignore-comments
 
+# Run the demo checks.
+ci: clippy test build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! devenv processes status demo:serve >/dev/null 2>&1; then
+        devenv up -d demo:serve
+        trap 'devenv down' EXIT
+    fi
+    devenv processes wait
+    devenv shell -- just demo e2e
+
+# The web target covers the demo without linking the desktop WebView.
+clippy:
+    cargo clippy --all-targets --features web --locked -- --deny warnings
+
 [private]
 install:
     npm ci --ignore-scripts
