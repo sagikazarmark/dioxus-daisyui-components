@@ -9,25 +9,18 @@ mod demo
 registry_url := "https://github.com/sagikazarmark/dioxus-daisyui-components.git"
 
 # Run the CI checks.
-ci: fmt clippy test doc audit deny install demo::test demo::build
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if ! devenv processes status demo:serve >/dev/null 2>&1; then
-        devenv up -d demo:serve
-        trap 'devenv down' EXIT
-    fi
-    devenv processes wait
-    devenv shell -- just demo e2e
+ci: ci-lib demo::ci
+
+# Check the Registry and installation fixtures.
+ci-lib: fmt clippy test doc audit deny install
 
 # Check formatting.
 fmt:
     cargo fmt --all --check
 
-# Not `--all-features`: `desktop` links the system WebView, which `web` does not need to lint the
-# same demo source.
-[doc("Run clippy over the library and the browser demo.")]
+# Lint the Registry with its default features.
 clippy:
-    cargo clippy --all-targets --features web --locked -- --deny warnings
+    cargo clippy --all-targets --locked -- --deny warnings
 
 # Run the Rust test suite: documentation policy, primitive pins, and the field convention.
 test:
