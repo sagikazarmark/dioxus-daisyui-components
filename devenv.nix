@@ -4,6 +4,7 @@ let
   demoPort = toString config.processes."demo:serve".ports.http.value;
 in
 {
+  cachix.pull = [ "sagikazarmark-ci" ];
   dotenv.enable = true;
 
   env = {
@@ -20,6 +21,7 @@ in
 
   packages = with pkgs; [
     just
+    actionlint
     jq
 
     cargo-audit
@@ -28,9 +30,17 @@ in
     cargo-watch
   ];
 
-  browsers.playwright = {
-    enable = true;
-    packageLock = ./tests/browser/package-lock.json;
+  browsers = {
+    lightpanda = {
+      enable = true;
+      serve.enable = true;
+      serve.protocols = [ "cdp" ];
+    };
+
+    playwright = {
+      enable = true;
+      packageLock = ./tests/browser/package-lock.json;
+    };
   };
 
   dioxus = {
@@ -70,4 +80,6 @@ in
       exec = "just demo serve --port ${demoPort}";
     };
   };
+
+  outputs.demo = import ./demo.nix { inherit config pkgs; };
 }

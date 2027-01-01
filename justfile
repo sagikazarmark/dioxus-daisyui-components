@@ -12,7 +12,7 @@ registry_url := "https://github.com/sagikazarmark/dioxus-daisyui-components.git"
 ci: ci-lib demo::ci
 
 # Check the Registry and installation fixtures.
-ci-lib: fmt clippy test doc audit deny install
+ci-lib: check-workflows fmt clippy test doc audit deny install
 
 # Check formatting.
 fmt:
@@ -127,3 +127,23 @@ pin-component-dependencies rev="":
 [positional-arguments]
 check-browser *args:
     ./scripts/check-browser.sh "$@"
+
+# Validate GitHub Actions workflows.
+check-workflows:
+    actionlint .github/workflows/*.yaml
+
+# Test with a temporary devenv process manager, or reuse the running stack.
+e2e-lightpanda:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! devenv processes list >/dev/null 2>&1; then
+        devenv up -d demo:serve lightpanda
+        trap 'devenv down' EXIT
+    fi
+    devenv processes wait --timeout 600
+    devenv shell -- just smoke-browser
+
+# Run inside the development shell with the app and Lightpanda running.
+smoke-browser:
+    test -f tests/browser/node_modules/@playwright/test/package.json || npm ci --prefix tests/browser --ignore-scripts --no-audit --no-fund
+    node tests/browser/lightpanda.mjs
