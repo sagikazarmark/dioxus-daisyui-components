@@ -39,18 +39,14 @@ serve *args:
     dx serve --bin demo --features demo --platform web --interactive false --open false \
         --debug-symbols false ${CI:+--release} "$@"
 
-# Assets-only Workers have no entrypoint to trigger Wrangler's custom build.
-[doc("Install the Cloudflare CLI and build the static site before deployment.")]
-prepare-cloudflare: bundle
-
-# Package the demo in .cloudflare/output/v1.
-build: prepare-cloudflare
-    npm exec -- cf build
-
-# Build the demo's release bundle into dist/public.
-bundle: build-assets
+# Stage the Nix-built site and any Worker modules for tests and deployment.
+build:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out=$(devenv build --no-tui outputs.demo | jq -er '."outputs.demo"')
     rm -rf dist
-    dx bundle --release --platform web --debug-symbols false --out-dir dist
+    cp -R "$out" dist
+    chmod -R u+w dist
 
 # Run the demo's native tests.
 test: build-assets
