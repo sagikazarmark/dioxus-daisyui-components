@@ -40,7 +40,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cmd-format: devenv shell -- {0}
 
-      - name: Lint demo
+      - name: Run Clippy
         run: just demo clippy
 
   test:
@@ -64,7 +64,7 @@ jobs:
       - *setup-devenv
       - *rust-cache
 
-      - name: Build demo
+      - name: Build demo with Nix
         run: just demo build
 
       - name: Upload deployment files
