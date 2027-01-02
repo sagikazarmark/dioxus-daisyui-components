@@ -13,7 +13,11 @@ use pages::{ComponentPage, PAGE_CATALOG, PageDescriptor};
 use shell::Shell;
 use theme::Theme;
 
-const STYLE: Asset = asset!("assets/style.css");
+#[used]
+static STYLE: Asset = asset!(
+    "/assets/style.css",
+    AssetOptions::css().with_static_head(true)
+);
 
 fn main() {
     dioxus::launch(Demo);
@@ -100,7 +104,9 @@ pub fn page_url(page: &PageDescriptor, theme: Theme) -> String {
 #[component]
 fn Demo() -> Element {
     rsx! {
-        document::Stylesheet { href: STYLE }
+        if cfg!(feature = "desktop") {
+            document::Stylesheet { href: STYLE }
+        }
 
         Router::<Route> {}
     }
