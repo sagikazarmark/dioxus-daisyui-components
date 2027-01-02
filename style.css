@@ -3,6 +3,7 @@
    This exercises the same stable-source contract a Cargo consumer configures. */
 @import "tailwindcss" source(none);
 @source "./src/demo";
+@source "./index.html";
 @source "./src/components";
 
 /* Every theme daisyUI ships, which has to stay in step with `Theme` in
@@ -69,3 +70,5 @@
 .example-code .dxc {
   @apply rounded-none bg-transparent p-4 font-mono text-xs leading-relaxed text-inherit;
 }
+
+#main:not(:empty) + #splash { display: none; }

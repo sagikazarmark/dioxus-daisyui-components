@@ -13,6 +13,7 @@ let
         ./component.json
         ./package.json
         ./scripts
+        ./index.html
         ./src
         ./style.css
       ];
