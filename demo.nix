@@ -7,6 +7,7 @@ let
       fileset = pkgs.lib.fileset.unions [
         ./Cargo.lock
         ./Cargo.toml
+        ./Dioxus.toml
         ./README.md
         ./assets
         ./component.json
